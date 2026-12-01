@@ -30,9 +30,10 @@ function ask(label: string, hidden = true): Promise<string> {
   });
 }
 const keep = (key: string) => (process.env[key] ? " (Enter keeps the saved one)" : "");
-async function value(key: string, label: string, o: { hidden?: boolean; fallback?: string; valid?: (v: string) => boolean; hint?: string } = {}): Promise<string> {
+async function value(key: string, label: string, o: { hidden?: boolean; fallback?: string; valid?: (v: string) => boolean; hint?: string; skippable?: boolean } = {}): Promise<string> {
   for (;;) {
     const v = (await ask(`${label}${process.env[key] ? keep(key) : o.fallback ? ` (Enter for ${o.fallback})` : ""}: `, o.hidden ?? true)) || process.env[key] || o.fallback || "";
+    if (!v && o.skippable) return "";
     if (v && (!o.valid || o.valid(v))) return v;
     console.log(`  ${o.hint ?? "This one is needed."}`);
   }
@@ -42,8 +43,8 @@ const run = (cmd: string, args: string[], input: string) => spawnSync(cmd, args,
 console.log("\nBasil & Brass setup. Typing is hidden where it should be.\n");
 const env: Record<string, string> = {};
 env.DATABASE_URL = await value("DATABASE_URL", "Postgres connection string");
-env.GMAIL_USER = await value("GMAIL_USER", "Gmail address of the RSVP inbox", { hidden: false, valid: (v) => /^[^@\s+]+@[^@\s]+\.[^@\s]+$/.test(v), hint: "A full address, without a + part." });
-env.GMAIL_APP_PASSWORD = (await value("GMAIL_APP_PASSWORD", "Google App Password (16 letters)", { valid: (v) => v.replace(/\s/g, "").length === 16, hint: "An App Password is 16 letters. Make one at myaccount.google.com/apppasswords" })).replace(/\s/g, "");
+env.GMAIL_USER = await value("GMAIL_USER", "Gmail address of the RSVP inbox (Enter to skip for now)", { hidden: false, skippable: true, valid: (v) => /^[^@\s+]+@[^@\s]+\.[^@\s]+$/.test(v), hint: "A full address, without a + part." });
+env.GMAIL_APP_PASSWORD = env.GMAIL_USER ? (await value("GMAIL_APP_PASSWORD", "Google App Password (16 letters)", { valid: (v) => v.replace(/\s/g, "").length === 16, hint: "An App Password is 16 letters. Make one at myaccount.google.com/apppasswords" })).replace(/\s/g, "") : "";
 env.LLM_PROVIDER = await value("LLM_PROVIDER", "Model provider, gemini or anthropic", { hidden: false, fallback: "gemini", valid: (v) => ["gemini", "anthropic"].includes(v), hint: "Type gemini or anthropic." });
 env.LLM_API_KEY = await value("LLM_API_KEY", "Model API key");
 env.LLM_MODEL = await value("LLM_MODEL", "Model id", { hidden: false, fallback: env.LLM_PROVIDER === "gemini" ? "gemini-3.5-flash-lite" : "claude-opus-5-5" });
@@ -61,11 +62,11 @@ async function test(name: string, fn: () => Promise<unknown>) {
 }
 const sql = postgres(env.DATABASE_URL, { max: 1, prepare: false, ssl: "require", connect_timeout: 10 });
 await test("database", () => sql`select 1 from basil.events limit 1`);
-await test("Gmail sending", () => checkSmtp(gmail));
-await test("Gmail receiving", () => checkImap(gmail));
+if (gmail.user) { await test("Gmail sending", () => checkSmtp(gmail)); await test("Gmail receiving", () => checkImap(gmail)); } else console.log("  skip  Gmail (uploads stay off until it is added)");
 await test(`model ${env.LLM_MODEL}`, () => checkModel({ provider: env.LLM_PROVIDER!, apiKey: env.LLM_API_KEY!, model: env.LLM_MODEL! }));
 if (bad) { console.log("\nNothing was stored. Fix the failures above and run npm run setup again.\n"); await sql.end(); process.exit(1); }
 
+for (const k of Object.keys(env)) if (!env[k]) delete env[k];
 const other = existsSync(".env.local") ? readFileSync(".env.local", "utf8").split("\n").filter((l) => l.trim() && !Object.keys(env).some((k) => l.startsWith(`${k}=`))) : [];
 writeFileSync(".env.local", [...other, ...Object.entries(env).map(([k, v]) => `${k}=${v}`)].join("\n") + "\n", { mode: 0o600 });
 chmodSync(".env.local", 0o600);

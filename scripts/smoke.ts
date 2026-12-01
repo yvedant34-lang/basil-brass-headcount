@@ -7,7 +7,8 @@ const check = (name: string, ok: boolean, detail = "") => { console.log(`${ok ? 
 const get = (p: string, o?: RequestInit) => fetch(url + p, { redirect: "manual", signal: AbortSignal.timeout(40_000), ...o });
 
 const health = (await (await get("/api/health")).json()) as { ok: boolean; failing: string[] };
-check("health", simulatorOnly ? true : health.ok, health.failing.length ? `failing: ${health.failing.join(", ")}` : "all checks pass");
+if (simulatorOnly && !health.ok) console.log(`skip health: not switched on yet (${health.failing.join(", ")})`);
+else check("health", health.ok, health.failing.length ? `failing: ${health.failing.join(", ")}` : "all checks pass");
 const home = await get("/");
 check("upload page loads", home.status === 200 && (await home.text()).includes("Upload the guest list"));
 check("template downloads", (await get("/BasilBrass_Input_Template.xlsx")).status === 200);
@@ -16,6 +17,6 @@ check("tick refuses without the secret", (await get("/api/tick", { method: "POST
 check("upload refuses a wrong passcode or an unconfigured desk", [400, 401, 429, 503].includes((await get("/api/upload", { method: "POST", body: new FormData() })).status));
 const sim = (await (await get("/api/simulate", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ scenario: "case-example" }) })).json()) as { finalSubject: string; finalBody: string };
 check("simulator gives the exact case result", sim.finalSubject === "[EV-01] Final headcount" && sim.finalBody === "G001 | ATTENDING | 2\nG002 | ATTENDING | 3\nG003 | DECLINED | 0\nG004 | NO_REPLY | 0\nG005 | WAITLISTED | 0\nG006 | ATTENDING | 1\n\nTOTAL HEADCOUNT | 6\nDIETARY | vegetarian | 1\nDIETARY | jain | 3\nDIETARY | no requirement given | 2");
-console.log(failed ? `\n${failed} checks failed.` : "\nSmoke test passed.");
+console.log(failed ? `\n${failed} checks failed.` : simulatorOnly && !health.ok ? "\nPassed, but with the live checks skipped. This is not the full smoke test." : "\nSmoke test passed.");
 process.exit(failed ? 1 : 0);
 export {};
