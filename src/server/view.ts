@@ -20,7 +20,7 @@ export interface GuestView {
 }
 export interface EventView {
   id: string; code: string; name: string; status: string; capacity: number; hostEmail: string; gap: number; window: number; createdAt: string;
-  opensAt: string; reminders: string; closesAt: string; closeAtIso: string | null; hold: string | null; archived: boolean;
+  opensAt: string; reminders: string; closesAt: string; closeAtIso: string | null; hold: string | null; archived: boolean; neverStarted: boolean;
   requested: number; counts: [string, number][]; projection: { seated: number; waitlisted: number; noReply: number; silentVips: string[]; diet: [string, number][]; allergies: [string, number][]; label: string };
   allergyWatch: { code: string; who: string; allergies: string[]; words: string }[];
   guests: GuestView[]; finalSubject: string; finalBody: string | null; failed: { title: string; to: string; error: string }[];
@@ -63,6 +63,7 @@ export async function eventView(store: Store, id: string): Promise<EventView | n
     id: e.id, code: e.code, name: e.name, status: e.status, capacity: e.capacity, hostEmail: e.hostEmail, gap: e.gapMinutes, window: e.windowMinutes,
     createdAt: dayTime(e.createdAt), opensAt: clockTime(e.t0),
     reminders: [1, 2].map((n) => e.t0 && addMinutes(e.t0, e.gapMinutes * n)).filter((d): d is Date => !!d && !!e.closeAt && d < e.closeAt).map(clockTime).join(" and ") || (e.t0 ? "None fit in the window" : "After the first invite"), closesAt: dayTime(e.closeAt), closeAtIso: e.closeAt?.toISOString() ?? null, hold: e.holdReason, archived: !!e.archivedAt,
+    neverStarted: e.status === "running" && !e.t0 && messages.some((m) => m.state === "failed") && !messages.some((m) => m.direction === "out" && (m.state === "queued" || m.state === "sending")),
     requested: guests.filter((g) => g.status === "ATTENDING").reduce((n, g) => n + g.people.length, 0),
     counts: order.filter((k) => counts.has(k)).map((k) => [STATUS_WORDS[k]!, counts.get(k)!]),
     projection: {

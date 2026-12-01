@@ -62,6 +62,16 @@ describe.each<[string, () => Promise<Store>]>([["memory", async () => new Memory
     expect(r.sent.filter((s) => s.subject === "[EV-77] Final headcount").map((s) => s.at)).toEqual([window]);
   });
 
+  it("the live run file: five guests at one inbox, opt out last, exact result and times", async () => {
+    const me = "me@inbox.in";
+    const file = await xlsx({ guests: [["G001", "a", me, "No"], ["G002", "b", me, "No"], ["G003", "c", me, "No"], ["G004", "d", me, "No"], ["G005", "e", me, "Yes"]], event: event({ code: "LIVE", gap: 3, window: 15, capacity: 10, host: me }) });
+    const r = await run(await make(), file, [{ at: 1, code: "G001", text: "Yes, will bring my wife. She's vegetarian." }, { at: 1, code: "G002", text: "Can't make it, sorry." }, { at: 1.5, code: "G003", text: "maybe, let me check" }, { at: 4, code: "G003", text: "haan aa raha hoon, akela" }, { at: 7, code: "G004", text: "Please stop emailing me." }]);
+    const host = r.sent.filter((s) => /ESCALATION|Final/.test(s.subject));
+    expect(host.map((s) => [s.at, s.subject])).toEqual([[15, "[LIVE] ESCALATION [G005]"], [15, "[LIVE] Final headcount"]]);
+    expect(host[1]!.text).toBe("G001 | ATTENDING | 2\nG002 | DECLINED | 0\nG003 | ATTENDING | 1\nG004 | DECLINED | 0\nG005 | NO_REPLY | 0\n\nTOTAL HEADCOUNT | 3\nDIETARY | vegetarian | 1\nDIETARY | no requirement given | 2");
+    expect(r.sent.filter((s) => s.subject.includes("Quick check"))).toHaveLength(1);
+  });
+
   it("the window counts from the first invite, not from the upload", async () => {
     const r = await run(await make(), await xlsx({ guests: [G(1)], event: event({ gap: 5, window: 20 }) }), [], 150);
     expect(r.t0.getTime() - START.getTime()).toBe(150_000);

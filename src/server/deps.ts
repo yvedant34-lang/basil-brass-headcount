@@ -8,7 +8,7 @@ import { ProviderUnavailable, type Classifier } from "@/llm/classify";
 import { makeProviderClassifier } from "@/llm/providers";
 import { gmailInbox, gmailMailer } from "@/mail/gmail";
 import { demoWorld } from "@/sim/demo";
-import { mailboxOf, resendInbox, resendMailer } from "@/mail/resend";
+import { isTestSender, mailboxOf, resendInbox, resendMailer } from "@/mail/resend";
 import { dailySendLimit, env, gmailConfig, llmConfig, mailProvider, missingEnv, resendConfig } from "./env";
 
 /** `npm run dev:demo`: in-memory store and mailbox, for development and the browser tests. The build removes it from production. */
@@ -33,5 +33,5 @@ export function liveDeps(): Deps {
   }
   const resend = resendConfig();
   // Resend counts received emails against the same daily limit.
-  return { ...common, mailer: resendMailer(resend), inbox: resendInbox(resend), mailboxUser: mailboxOf(resend), receivedCounts: true };
+  return { ...common, mailer: resendMailer(resend), inbox: resendInbox(resend), mailboxUser: mailboxOf(resend), receivedCounts: true, testSender: isTestSender(resend.from) };
 }

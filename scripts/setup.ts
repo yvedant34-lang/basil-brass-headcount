@@ -47,7 +47,7 @@ env.DATABASE_URL = await value("DATABASE_URL", "Postgres connection string");
 env.MAIL_PROVIDER = await value("MAIL_PROVIDER", "Mail provider, resend or gmail", { hidden: false, fallback: "resend", valid: (v) => ["resend", "gmail"].includes(v), hint: "Type resend or gmail." });
 if (env.MAIL_PROVIDER === "resend") {
   env.RESEND_API_KEY = await value("RESEND_API_KEY", "Resend API key, with Full access (resend.com/api-keys)", { valid: (v) => v.startsWith("re_"), hint: "It starts with re_" });
-  env.RESEND_FROM = await value("RESEND_FROM", "From address on your verified domain (or onboarding@resend.dev to test with your own address only)", { hidden: false, valid: (v) => /^[^\s<>]+@[^\s<>]+\.[^\s<>]+$/.test(v), hint: "Just the address, such as rsvp@yourdomain.in" });
+  env.RESEND_FROM = await value("RESEND_FROM", "From address (a verified domain, or the test sender, which only reaches your own inbox)", { hidden: false, fallback: "onboarding@resend.dev", valid: (v) => /^[^\s<>]+@[^\s<>]+\.[^\s<>]+$/.test(v), hint: "Just the address, such as rsvp@yourdomain.in" });
   env.RESEND_INBOUND_DOMAIN = (await value("RESEND_INBOUND_DOMAIN", "Receiving domain, such as abc123.resend.app (Resend, Emails, Receiving)", { hidden: false, valid: (v) => /^([^\s@]+@)?[a-z0-9.-]+\.[a-z]+$/i.test(v), hint: "A domain, such as abc123.resend.app" })).replace(/^.*@/, "");
   env.DAILY_SEND_LIMIT = await value("DAILY_SEND_LIMIT", "Emails a day on your Resend plan, sent plus received", { hidden: false, fallback: "100", valid: (v) => /^[1-9]\d*$/.test(v), hint: "A whole number. The free plan is 100." });
 } else {

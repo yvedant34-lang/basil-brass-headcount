@@ -22,7 +22,7 @@ export default async function EventPage({ params }: { params: Promise<{ id: stri
       <main id="main">
         <section className="wrap section"><p className="label">{e.code}, {WORDS[e.status]}</p><h1 style={{ margin: "14px 0 36px" }}>{e.name}</h1>
           <dl className="facts">
-            <div><dt className="label">{open ? "Closes in" : "Closed"}</dt><dd>{open ? (e.closeAtIso ? <Countdown to={e.closeAtIso} /> : "Sending") : e.closesAt}</dd></div>
+            <div><dt className="label">{open ? "Closes in" : "Closed"}</dt><dd>{open ? (e.closeAtIso ? <Countdown to={e.closeAtIso} /> : e.neverStarted ? "Not started" : "Sending") : e.closesAt}</dd></div>
             <div><dt className="label">Seats asked for</dt><dd>{e.requested} of {e.capacity}</dd></div>
             <div><dt className="label">{e.projection.label}</dt><dd>{e.projection.seated} seated</dd></div>
             <div><dt className="label">Host</dt><dd className="text">{e.hostEmail}</dd></div>
@@ -42,7 +42,7 @@ export default async function EventPage({ params }: { params: Promise<{ id: stri
           <div className="ghead label" aria-hidden><span>ID</span><span>Guest</span><span>VIP</span><span>Status</span><span>Party</span><span>Next</span></div>
           {e.guests.map((g) => <Guest key={g.id} g={g} />)}
         </section>
-        {e.status === "closed" && !e.archived && <section className="wrap section split"><h2>Archive</h2><div><p className="lede" style={{ margin: "0 0 20px" }}>Archiving frees the event ID {e.code} so it can be used for a new upload. This page stays.</p><ActionButton eventId={e.id} action="archive" label="Archive this event" confirmText={`Yes, free ${e.code}`} /></div></section>}
+        {(e.status === "closed" || e.neverStarted) && !e.archived && <section className="wrap section split"><h2>Archive</h2><div><p className="lede" style={{ margin: "0 0 20px" }}>Archiving frees the event ID {e.code} so it can be used for a new upload. This page stays.</p><ActionButton eventId={e.id} action="archive" label="Archive this event" confirmText={`Yes, free ${e.code}`} /></div></section>}
       </main><Footer /></>
   );
 }
@@ -63,7 +63,8 @@ function Alerts({ e }: { e: EventView }) {
   const review = e.guests.filter((g) => g.review);
   return (
     <>
-      {e.hold && <div className="note"><b>The Final headcount was held back.</b><p>It did not reconcile: {e.hold}. Nothing was sent to the host.</p></div>}
+      {e.hold && <div className="note"><b>The Final headcount was not sent.</b><p>Reason: {e.hold}.</p></div>}
+      {e.neverStarted && <div className="note"><b>No invite could be sent, so the window has not opened.</b> Fix the cause below and try again, or archive this event to free its ID.</div>}
       {e.waitingReplies > 0 && <div className="note">{e.waitingReplies} {e.waitingReplies === 1 ? "reply is" : "replies are"} saved and waiting for the reply reader. These guests are not being reminded.</div>}
       {review.map((g) => <div className="note" key={g.id}><b>{g.code} needs a look.</b> {g.review}</div>)}
       {e.failed.length > 0 && <div className="note"><b>{e.failed.length} {e.failed.length === 1 ? "email" : "emails"} failed.</b>{e.failed.map((f) => <p key={f.title + f.to}>{f.title} to {f.to}: {f.error}</p>)}<p style={{ marginTop: 12 }}><ActionButton eventId={e.id} action="retry" label="Try failed emails again" confirmText="Yes, try again" /></p></div>}

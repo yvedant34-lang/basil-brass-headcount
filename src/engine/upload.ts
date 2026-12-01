@@ -2,7 +2,7 @@ import { createHash, randomBytes } from "node:crypto";
 import { addMinutes } from "@/domain/clock";
 import { emailsLeft, worstCaseEmails } from "@/domain/budget";
 import { guestBody, rejectionBody, subjectFor } from "@/domain/emails";
-import { isOwnInbox } from "@/mail/address";
+import { inboxOf, isOwnInbox } from "@/mail/address";
 import { parseRoster, type ParseResult } from "@/roster/parse";
 import type { Deps } from "./deps";
 import { usedLast24h } from "./send";
@@ -13,7 +13,7 @@ export type UploadOutcome =
   | { status: "rejected"; errors: string[]; warnings: string[]; hostEmailed: boolean; hostNote: string }
   | { status: "over_budget"; needed: number; left: number; limit: number; warnings: string[] };
 
-type UploadDeps = Pick<Deps, "store" | "clock" | "mailboxUser" | "dailySendLimit" | "receivedCounts">;
+type UploadDeps = Pick<Deps, "store" | "clock" | "mailboxUser" | "dailySendLimit" | "receivedCounts" | "testSender">;
 
 export async function handleUpload(deps: UploadDeps, file: Uint8Array): Promise<UploadOutcome> {
   const { store, clock } = deps;
@@ -23,6 +23,8 @@ export async function handleUpload(deps: UploadDeps, file: Uint8Array): Promise<
 
   for (const g of parsed.roster?.guests ?? []) if (isOwnInbox(g.email, deps.mailboxUser)) parsed.errors.push(`Guests sheet (${g.code}): this is the system's own inbox, so it cannot be a guest.`);
   if (parsed.roster && isOwnInbox(parsed.roster.event.hostEmail, deps.mailboxUser)) { parsed.errors.push("Event sheet: the host email is the system's own inbox."); parsed.hostEmail = null; }
+  if (deps.testSender && parsed.roster && new Set([parsed.roster.event.hostEmail, ...parsed.roster.guests.map((g) => g.email)].map(inboxOf)).size > 1)
+    parsed.errors.push("The desk is in test mode: Resend's test sender only reaches the Resend account owner's inbox. Put that one address on every guest and the host, or verify a sending domain.");
   const blocking = parsed.eventCode ? await store.blockingEvent(parsed.eventCode) : null;
   if (blocking) parsed.errors.push(`Event sheet: event ID "${parsed.eventCode}" is already ${blocking.status === "closed" ? "used by a closed event. Use a new event ID, or archive the old event first" : "running. Guests have been invited, so it cannot be uploaded again"}.`);
   if (parsed.errors.length || !parsed.roster) return reject(deps, parsed, fileHash);

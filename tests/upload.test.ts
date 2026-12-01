@@ -47,6 +47,14 @@ it("an event ID that is running cannot be uploaded again, whatever its case", as
   await handleUpload(uploadDeps(store), await xlsx());
   expect(await handleUpload(uploadDeps(store), await xlsx({ event: [["ev-01", "Again", 60, HOST, 15, 45]] }))).toMatchObject({ status: "rejected", errors: [expect.stringMatching(/already running/)] });
 });
+it("test mode refuses a list for more than one inbox, and accepts one inbox however it is written", async () => {
+  const one = [["G1", "A", "me@gmail.com", "No"], ["G2", "B", "m.e+x@gmail.com", "Yes"]];
+  const ev = (host: string) => [["EV-T", "D", 9, host, 3, 15]];
+  const d = () => ({ ...uploadDeps(), testSender: true });
+  expect((await handleUpload(d(), await xlsx({ guests: one, event: ev("me+host@gmail.com") }))).status).toBe("accepted");
+  expect(await handleUpload(d(), await xlsx({ guests: one, event: ev("other@gmail.com") }))).toMatchObject({ status: "rejected", errors: [expect.stringMatching(/test mode/)] });
+  expect(await handleUpload(d(), await xlsx({ guests: [...one, ["G3", "C", "c@gmail.com", "No"]], event: ev("me@gmail.com") }))).toMatchObject({ status: "rejected" });
+});
 it("the system's own inbox cannot be a guest or a host", async () => {
   const own = MAILBOX.replace("@", "+x@");
   expect(await handleUpload(uploadDeps(), await xlsx({ guests: [["G1", "A", own, "No"]] }))).toMatchObject({ status: "rejected" });

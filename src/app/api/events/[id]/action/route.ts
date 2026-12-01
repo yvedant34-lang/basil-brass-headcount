@@ -12,8 +12,10 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   if (!event) return NextResponse.json({ message: "not found" }, { status: 404 });
   const now = new Date();
   if (action === "archive") {
-    if (event.status !== "closed") return NextResponse.json({ message: "Only a closed event can be archived." }, { status: 409 });
-    await store.setEvent(id, { archivedAt: now });
+    // An event whose invites all failed never opens its window, so it would hold its ID for ever.
+    const neverStarted = event.status === "running" && !event.t0 && !(await store.hasOpenOutbound(id));
+    if (event.status !== "closed" && !neverStarted) return NextResponse.json({ message: "Only a closed event, or one whose invites all failed, can be archived." }, { status: 409 });
+    await store.setEvent(id, { status: "closed", archivedAt: now, ...(neverStarted ? { holdReason: "no invite could be sent, so the window never opened" } : {}) });
     await store.audit({ eventId: id, guestId: null, change: "event archived", reason: "the host released the event ID", at: now });
     return NextResponse.json({ ok: true });
   }

@@ -67,7 +67,7 @@ npm run smoke -- --url https://your-app.vercel.app
 
 ## Known limits
 
-- **Resend delivers to guests only from a verified domain.** `onboarding@resend.dev` reaches the account owner alone.
+- **Resend delivers to guests only from a verified domain.** `onboarding@resend.dev` reaches the account owner alone, so in that mode the desk refuses a list with more than one inbox.
 - **Resend's free plan is 100 emails a day, and received replies count.** The preflight reserves 7 per guest (5 sends, 2 replies), so it accepts about 14 guests. A 120 guest event needs a paid plan; set `DAILY_SEND_LIMIT` to match.
 - **Resend refuses `example.com` and `test.com` addresses**, so replace the template's sample row before a live upload.
 - **Replies can be misread.** The confidence gate and the single clarification contain it. `npm run eval` measures it.
