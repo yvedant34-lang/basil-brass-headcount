@@ -3,7 +3,7 @@ import "./env";
 import postgres from "postgres";
 
 const wanted = process.argv[2];
-const sql = postgres(process.env.DATABASE_URL!, { max: 1, prepare: false, ssl: "require" });
+const sql = postgres(process.env.DATABASE_URL!, { max: 1, prepare: false, max_pipeline: 1, ssl: "require" });
 const mask = (s: string) => s.replace(/[A-Za-z0-9._%+-]+@([A-Za-z0-9.-]+)/g, "***@$1");
 const started = Date.now();
 for (;;) {

@@ -7,7 +7,7 @@ import { PgStore } from "../src/db/pgStore";
 
 const url = process.env.DATABASE_URL ?? readFileSync(".env.local", "utf8").match(/^DATABASE_URL=(.+)$/m)?.[1];
 if (!url) throw new Error("DATABASE_URL is not set");
-const open = () => postgres(url, { max: 2, prepare: false, ssl: "require" });
+const open = () => postgres(url, { max: 4, prepare: false, max_pipeline: 1, ssl: "require" });
 const clients = [open(), open(), open()];
 const stores = clients.map((c) => new PgStore(drizzle({ client: c })));
 const now = new Date();
@@ -27,6 +27,8 @@ try {
   const leases = await Promise.all(stores.map((s) => s.withLease(code, 30_000, now, () => new Promise((r) => setTimeout(() => r(true), 800)))));
   ok("three ticks at once: exactly one runs", leases.filter(Boolean).length === 1);
   const denied = await clients[0]!`create table basil.should_not_exist (id int)`.then(() => false, () => true);
+  const busy = Promise.all(Array.from({ length: 30 }, async () => { for (let i = 0; i < 3; i++) { await stores[0]!.guests(event.id); await stores[0]!.pendingReplies(); await clients[0]!.begin(async (t) => { await t`select 1`; await t`select 2`; }); } }));
+  ok("thirty callers on one connection pool: none of them hangs", await Promise.race([busy.then(() => true), new Promise<boolean>((r) => setTimeout(() => r(false), 25_000))]));
   ok("the app login cannot change the schema", denied);
 } finally {
   await clients[0]!`delete from basil.events where id = ${event.id}`;
