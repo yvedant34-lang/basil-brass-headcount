@@ -1,0 +1,34 @@
+import { after, NextResponse } from "next/server";
+import { MAX_FILE_BYTES } from "@/domain/constants";
+import { handleUpload } from "@/engine/upload";
+import { runTick } from "@/engine/tick";
+import { callerKey, passcodeOk, startSession } from "@/server/auth";
+import { liveDeps } from "@/server/deps";
+import { missingEnv } from "@/server/env";
+
+export const runtime = "nodejs";
+export const maxDuration = 60;
+const fail = (status: number, message: string) => NextResponse.json({ status: "error", message }, { status });
+
+export async function POST(req: Request) {
+  const missing = missingEnv(["DATABASE_URL", "GMAIL_USER", "GMAIL_APP_PASSWORD", "UPLOAD_PASSCODE", "CRON_SECRET"]);
+  if (missing.length) return fail(503, `The desk is not switched on yet. Still needed: ${missing.join(", ")}.`);
+  if (Number(req.headers.get("content-length") ?? 0) > MAX_FILE_BYTES + 10_000) return fail(413, "The file is larger than 1 MB.");
+  try {
+    const deps = liveDeps();
+    if (!(await deps.store.rateLimit(callerKey(req, "upload"), 15, 10 * 60_000, deps.clock.now()))) return fail(429, "Too many uploads. Wait ten minutes and try again.");
+    const form = await req.formData();
+    if (!passcodeOk(String(form.get("passcode") ?? ""))) return fail(401, "That passcode is not right.");
+    const file = form.get("file");
+    if (!(file instanceof File)) return fail(400, "Choose an .xlsx file first.");
+    if (file.size > MAX_FILE_BYTES) return fail(413, "The file is larger than 1 MB.");
+    const outcome = await handleUpload(deps, new Uint8Array(await file.arrayBuffer()));
+    await startSession();
+    // The first invites leave now; the scheduler picks up the rest.
+    if (outcome.status !== "over_budget") after(async () => { await runTick(liveDeps()).catch((e) => console.error("tick after upload", e instanceof Error ? e.name : e)); });
+    return NextResponse.json(outcome);
+  } catch (e) {
+    console.error("upload failed", e instanceof Error ? e.name : "unknown");
+    return fail(500, "Something went wrong on our side. Nothing was sent. Check /api/health and try again.");
+  }
+}

@@ -24,10 +24,10 @@ const HOST = "host@example.com";
 const MAILBOX = "rsvp@example.test";
 
 /** A full event in memory, through the same tick the live system runs. */
-export async function simulate(s: Scenario): Promise<SimResult> {
-  const clock = new VirtualClock(START);
+export async function simulate(s: Scenario, o: { store?: MemoryStore; start?: Date; stopAt?: number } = {}): Promise<SimResult> {
+  const clock = new VirtualClock(o.start ?? START);
   const mail = new MemoryMail(clock);
-  const store = new MemoryStore();
+  const store = o.store ?? new MemoryStore();
   let minute = 0;
   const deps: Deps = {
     store, mailer: mail, inbox: mail, clock, mailboxUser: MAILBOX, dailySendLimit: 10_000, elapsed: () => 0,
@@ -38,14 +38,14 @@ export async function simulate(s: Scenario): Promise<SimResult> {
   };
   const email = (code: string) => `${code.toLowerCase()}@example.com`;
   const event = await store.createEvent({ ...s.event, hostEmail: HOST, status: "running", fileHash: "simulated", createdAt: clock.now() },
-    s.guests.map((g, position) => ({ ...g, position, email: email(g.code), token: `sim${position}` })),
+    s.guests.map((g, position) => ({ ...g, position, email: email(g.code), token: `${s.id.replace(/[^a-z0-9]/g, "")}${position}` })),
     (ev, gs) => gs.map((g) => ({ eventId: ev.id, guestId: g.id, kind: "invite", recipient: g.email, subject: subjectFor("invite", ev), body: guestBody("invite", ev, g) })));
   const tokens = new Map((await store.guests(event.id)).map((g) => [g.code, g.token]));
 
   const entries: SimEntry[] = [];
   let sentSeen = 0;
   let auditSeen = 0;
-  for (; minute <= s.event.windowMinutes + 20; minute++) {
+  for (; minute <= (o.stopAt ?? s.event.windowMinutes + 20); minute++) {
     for (const r of s.replies.filter((x) => x.minute === minute)) {
       const from = r.bounce ? "mailer-daemon@example.com" : email(r.guest);
       mail.deliver({

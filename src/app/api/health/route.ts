@@ -1,0 +1,52 @@
+import { NextResponse } from "next/server";
+import { sql } from "drizzle-orm";
+import { getDb } from "@/db/client";
+import { checkModel } from "@/llm/providers";
+import { checkImap, checkSmtp } from "@/mail/gmail";
+import { liveStore } from "@/server/deps";
+import { env, gmailConfig, llmConfig, missingEnv, type EnvKey } from "@/server/env";
+
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+export const maxDuration = 30;
+
+type Check = { ok: boolean; detail: string };
+let cached: { at: number; body: object; ok: boolean } | null = null;
+
+async function check(keys: EnvKey[], fn: () => Promise<unknown>): Promise<Check> {
+  const missing = missingEnv(keys);
+  if (missing.length) return { ok: false, detail: `not configured: ${missing.join(", ")}` };
+  try {
+    await Promise.race([fn(), new Promise((_, r) => setTimeout(() => r(new Error("timed out")), 12_000))]);
+    return { ok: true, detail: "ok" };
+  } catch (e) {
+    // Provider messages can echo credentials, so only the kind of failure is shown.
+    const x = e as { code?: string; status?: number; authenticationFailed?: boolean; message?: string };
+    return { ok: false, detail: x.authenticationFailed ? "login refused" : String(x.code ?? x.status ?? (x.message === "timed out" ? "timed out" : "failed")) };
+  }
+}
+async function scheduler(): Promise<Check> {
+  if (missingEnv(["DATABASE_URL"]).length) return { ok: false, detail: "no database" };
+  const last = await liveStore().getState("last_tick").catch(() => null);
+  if (!last) return { ok: false, detail: "has never run" };
+  const age = Math.round((Date.now() - last.getTime()) / 1000);
+  return { ok: age < 300, detail: `last ran ${age} s ago` };
+}
+
+export async function GET() {
+  // Cached so that this public page cannot be used to hammer the mail login.
+  if (!cached || Date.now() - cached.at > 30_000) {
+    const [database, smtp, imap, llm, sched, host] = await Promise.all([
+      check(["DATABASE_URL"], () => getDb(env("DATABASE_URL")).db.execute(sql`select 1`)),
+      check(["GMAIL_USER", "GMAIL_APP_PASSWORD"], () => checkSmtp(gmailConfig())),
+      check(["GMAIL_USER", "GMAIL_APP_PASSWORD"], () => checkImap(gmailConfig())),
+      check(["LLM_PROVIDER", "LLM_API_KEY", "LLM_MODEL"], () => checkModel(llmConfig())),
+      scheduler(),
+      check(["UPLOAD_PASSCODE", "CRON_SECRET"], async () => {}),
+    ]);
+    const checks = { database, smtp, imap, llm, scheduler: sched, access: host };
+    const failing = Object.entries(checks).filter(([, c]) => !c.ok).map(([k]) => k);
+    cached = { at: Date.now(), ok: failing.length === 0, body: { ok: failing.length === 0, failing, checks } };
+  }
+  return NextResponse.json(cached.body, { status: cached.ok ? 200 : 503, headers: { "Cache-Control": "no-store" } });
+}
