@@ -5,6 +5,7 @@ import { checkModel } from "@/llm/providers";
 import { checkImap, checkSmtp } from "@/mail/gmail";
 import { liveStore } from "@/server/deps";
 import { checkResendReceiving, checkResendSending } from "@/mail/resend";
+import { uploadsOpen } from "@/server/access";
 import { env, gmailConfig, llmConfig, mailProvider, MAIL_KEYS, missingEnv, resendConfig, type EnvKey } from "@/server/env";
 
 export const runtime = "nodejs";
@@ -44,7 +45,7 @@ export async function GET() {
       check(MAIL_KEYS(), () => (gmail ? checkImap(gmailConfig()) : checkResendReceiving(resendConfig()))),
       check(["LLM_PROVIDER", "LLM_API_KEY", "LLM_MODEL"], () => checkModel(llmConfig())),
       scheduler(),
-      check(["UPLOAD_PASSCODE", "CRON_SECRET"], async () => {}),
+      check(["CRON_SECRET"], async () => (uploadsOpen() ? "uploads open" : "uploads closed")),
     ]);
     const checks = { database, mail_send: send, mail_receive: receive, llm, scheduler: sched, access: host };
     const failing = Object.entries(checks).filter(([, c]) => !c.ok).map(([k]) => k);

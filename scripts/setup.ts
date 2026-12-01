@@ -58,7 +58,6 @@ if (env.MAIL_PROVIDER === "resend") {
 env.LLM_PROVIDER = await value("LLM_PROVIDER", "Model provider, gemini or anthropic", { hidden: false, fallback: "gemini", valid: (v) => ["gemini", "anthropic"].includes(v), hint: "Type gemini or anthropic." });
 env.LLM_API_KEY = await value("LLM_API_KEY", "Model API key");
 env.LLM_MODEL = await value("LLM_MODEL", "Model id", { hidden: false, fallback: env.LLM_PROVIDER === "gemini" ? "gemini-3.5-flash-lite" : "claude-opus-5-5" });
-env.UPLOAD_PASSCODE = await value("UPLOAD_PASSCODE", "Upload passcode the host will type (8 or more characters)", { valid: (v) => v.length >= 8, hint: "At least 8 characters." });
 env.APP_BASE_URL = (await value("APP_BASE_URL", "Public address, https://...vercel.app", { hidden: false, valid: (v) => /^https:\/\/[A-Za-z0-9.-]+\/?$/.test(v), hint: "It starts with https:// and has no path." })).replace(/\/$/, "");
 env.CRON_SECRET = process.env.CRON_SECRET || randomBytes(32).toString("base64url");
 env.APP_TIMEZONE = process.env.APP_TIMEZONE || "Asia/Kolkata";

@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { runTick } from "@/engine/tick";
-import { cronOk } from "@/server/auth";
+import { cronOk } from "@/server/access";
 import { liveDeps } from "@/server/deps";
 import { MAIL_KEYS, missingEnv } from "@/server/env";
 

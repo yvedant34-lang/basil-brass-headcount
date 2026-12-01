@@ -11,7 +11,7 @@ const g = (code: string, name: string, vip = false): ScenarioGuest => ({ code, n
 
 export const SCENARIOS: Scenario[] = [
   {
-    id: "case-example", title: "The case example", summary: "Six guests, six seats, one silent VIP and one party that does not fit.",
+    id: "client-dinner", title: "Client dinner at capacity", summary: "Six guests and six seats. One VIP does not respond and one party is placed on the waitlist.",
     event: { code: "EV-01", name: "Client Dinner, Koregaon Park", capacity: 6, gapMinutes: 20, windowMinutes: 90 },
     guests: [g("G001", "Neha Joshi", true), g("G002", "Rohan Shah"), g("G003", "Imran Khan"), g("G004", "Kavita Rao", true), g("G005", "Meera Nair"), g("G006", "Aditya Kulkarni")],
     replies: [
@@ -24,7 +24,7 @@ export const SCENARIOS: Scenario[] = [
     ],
   },
   {
-    id: "difficult-guests", title: "Difficult guests", summary: "Opt out, out of office, a bounce, an injected instruction, a severe allergy and a change of mind.",
+    id: "offsite-mixed-responses", title: "Offsite with mixed responses", summary: "An opt out, an out of office reply, an undeliverable address, a severe allergy and a late cancellation.",
     event: { code: "EV-02", name: "Monsoon Offsite, Lonavala", capacity: 10, gapMinutes: 15, windowMinutes: 60 },
     guests: [g("G001", "Sana Shaikh"), g("G002", "Vikram Desai", true), g("G003", "Tara Iyer"), g("G004", "Joel Fernandes"), g("G005", "Pooja Patil"), g("G006", "Rahul Mehta", true), g("G007", "Anita Pawar")],
     replies: [
@@ -42,7 +42,7 @@ export const SCENARIOS: Scenario[] = [
     ],
   },
   {
-    id: "outage-and-overflow", title: "Outage and a full house", summary: "The reply reader is down for 20 minutes and the venue is too small. No guest pays for either.",
+    id: "service-interruption", title: "Service interruption and overflow", summary: "Reply reading is unavailable for 20 minutes while demand exceeds the venue. No reply is lost.",
     event: { code: "EV-03", name: "Founders Dinner, Baner", capacity: 5, gapMinutes: 15, windowMinutes: 45 },
     guests: [g("G001", "Dev Malhotra"), g("G002", "Ishita Bose"), g("G003", "Kabir Singh", true), g("G004", "Leela Menon")],
     replies: [

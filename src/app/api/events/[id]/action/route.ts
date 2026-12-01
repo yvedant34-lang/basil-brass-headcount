@@ -1,14 +1,15 @@
 import { NextResponse } from "next/server";
-import { hasSession } from "@/server/auth";
+import { callerKey, isEventId, sameSite } from "@/server/access";
 import { liveStore } from "@/server/deps";
 
 /** The two things a host can do to an event. Neither can email anyone new. */
 export async function POST(req: Request, { params }: { params: Promise<{ id: string }> }) {
-  if (!(await hasSession())) return NextResponse.json({ message: "unauthorized" }, { status: 401 });
+  if (!sameSite(req)) return NextResponse.json({ message: "refused" }, { status: 403 });
   const { id } = await params;
   const { action } = (await req.json().catch(() => ({}))) as { action?: unknown };
   const store = liveStore();
-  const event = /^[0-9a-f-]{36}$/.test(id) ? await store.getEvent(id) : null;
+  if (!(await store.rateLimit(callerKey(req, "action"), 20, 10 * 60_000, new Date()))) return NextResponse.json({ message: "Too many tries. Wait ten minutes." }, { status: 429 });
+  const event = isEventId(id) ? await store.getEvent(id) : null;
   if (!event) return NextResponse.json({ message: "not found" }, { status: 404 });
   const now = new Date();
   if (action === "archive") {

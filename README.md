@@ -28,7 +28,7 @@ It never contacts the caterer. The host reads the count and decides what to forw
 ```bash
 npm ci
 npm run simulate        # three full events in memory, every email in order
-npm run dev:demo        # the whole app on an in-memory store; passcode: demo-passcode
+npm run dev:demo        # the whole app on an in-memory store
 npm test                # rules, on an in-memory store and on real Postgres (PGlite)
 npm run test:e2e        # browser tests
 ```
@@ -62,8 +62,17 @@ npm run smoke -- --url https://your-app.vercel.app
 | `tests/excel-to-email.test.ts` | Real workbooks, uploaded: every reminder and close lands on the minute the file gives |
 | `npm run db:check` | On the live database: of three racing callers, exactly one uploads, sends, closes, ticks |
 | `npm run eval` | Reply reading accuracy on the golden set, against the real model, with every miss listed |
-| `npm run smoke -- --url` | A deployment is healthy and gives the exact case result |
+| `npm run smoke -- --url` | A deployment is healthy and gives the exact expected result |
 | `GET /api/health` | Database, sending, receiving, model key and scheduler, and which one failed |
+
+## Access
+
+There is no passcode, by the owner's decision.
+
+| Sender | Events list | Event pages | Uploads |
+|---|---|---|---|
+| Resend test sender (now) | Public | Public | Open, rate limited, one inbox only |
+| A real sending domain | This device's events only | By private link | Closed unless `PUBLIC_UPLOADS=yes` |
 
 ## Known limits
 

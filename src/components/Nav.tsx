@@ -1,12 +1,23 @@
 import Link from "next/link";
+import type { DeskStatus } from "@/server/status";
 
-const LINKS = [["/", "Upload"], ["/events", "Events"], ["/simulator", "Simulator"]] as const;
+const LINKS = [["/", "New event"], ["/events", "Events"], ["/simulator", "Simulator"]] as const;
 export function Nav({ here, bar = true }: { here: string; bar?: boolean }) {
   return (
     <nav className={bar ? "nav bar" : "nav"} aria-label="Main">
-      <b>Basil &amp; Brass</b>
+      <Link href="/" className="brand">Basil &amp; Brass</Link>
       {LINKS.map(([href, text]) => <Link key={href} href={href} aria-current={here === href ? "page" : undefined}>{text}</Link>)}
     </nav>
+  );
+}
+export function StatusStrip({ s }: { s: DeskStatus }) {
+  return (
+    <dl className="strip" aria-label="Desk status">
+      <div><dt className="label">System</dt><dd><span className={s.state === "Operational" ? "dot on" : "dot"} aria-hidden />{s.state}</dd></div>
+      <div><dt className="label">Active events</dt><dd>{s.active}</dd></div>
+      <div><dt className="label">Closed events</dt><dd>{s.closed}</dd></div>
+      <div><dt className="label">Email allowance, 24 hours</dt><dd>{Math.max(0, s.limit - s.used)} of {s.limit} left</dd></div>
+    </dl>
   );
 }
 export function Footer() {

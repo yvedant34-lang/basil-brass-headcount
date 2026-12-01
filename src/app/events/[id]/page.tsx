@@ -1,19 +1,18 @@
 import type { Metadata } from "next";
-import { notFound, redirect } from "next/navigation";
+import { notFound } from "next/navigation";
 import { ActionButton, AutoRefresh, Countdown } from "@/components/Live";
 import { Footer, Nav } from "@/components/Nav";
-import { hasSession } from "@/server/auth";
+import { isEventId } from "@/server/access";
 import { liveStore } from "@/server/deps";
 import { eventView, type EventView, type GuestView } from "@/server/view";
 
-export const metadata: Metadata = { title: "Event" };
+export const metadata: Metadata = { title: "Event", robots: { index: false, follow: false } };
 export const dynamic = "force-dynamic";
 const WORDS: Record<string, string> = { running: "Open for replies", closing: "Closing", closed: "Closed" };
 
 export default async function EventPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  if (!/^[0-9a-f-]{36}$/.test(id)) notFound();
-  if (!(await hasSession())) redirect(`/login?next=/events/${id}`);
+  if (!isEventId(id)) notFound();
   const e = await eventView(liveStore(), id);
   if (!e || e.status === "rejected") notFound();
   const open = e.status === "running";

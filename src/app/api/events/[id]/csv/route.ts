@@ -1,12 +1,11 @@
 import { finalCsv, kitchenCsv } from "@/domain/headcount";
-import { hasSession } from "@/server/auth";
+import { isEventId } from "@/server/access";
 import { liveStore } from "@/server/deps";
 
 export async function GET(req: Request, { params }: { params: Promise<{ id: string }> }) {
-  if (!(await hasSession())) return new Response("unauthorized", { status: 401 });
   const { id } = await params;
   const store = liveStore();
-  const event = /^[0-9a-f-]{36}$/.test(id) ? await store.getEvent(id) : null;
+  const event = isEventId(id) ? await store.getEvent(id) : null;
   if (!event) return new Response("not found", { status: 404 });
   if (event.status !== "closed" && event.status !== "closing") return new Response("The window is still open.", { status: 409 });
   const kitchen = new URL(req.url).searchParams.get("sheet") === "kitchen";

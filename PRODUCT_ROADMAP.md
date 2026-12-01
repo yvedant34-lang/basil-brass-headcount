@@ -19,7 +19,7 @@
 | **Kitchen sheet CSV** | One row per seated person, for the host to forward |
 | **Crash-safe sending** with idempotency keys | No duplicates, no silent losses |
 | **Evidence timeline** per guest | "Why is G014 declined?" has an answer on screen |
-| **Simulator and reply lab** | A two-hour event in a second; any reply, read live |
+| **Simulator** | A two-hour event rehearsed in a second |
 | Send budget preflight, health check, golden-set accuracy | Failures are seen before they cost money |
 
 ## Next: 0 to 6 weeks
@@ -42,7 +42,8 @@
 | **Dish coverage check.** The host enters the menu; the desk flags seated guests with nothing safe to eat | High | M |
 | **Seating hints.** Keep parties together and VIPs near the host | Medium | M |
 | **Accuracy watch.** Weekly golden-set run in CI, alert when reading drops | Medium | S |
-| **Calendar file** for seated guests, as a sixth guest email the case would have to allow | Medium | S |
+| **Calendar file** for seated guests, as a sixth guest email the brief would have to allow | Medium | S |
+| **Company sign-in** (Google or Microsoft) before real guests, replacing open access | High | M |
 | Roles for executives, hosts and the owner | Medium | M |
 | Personal data clean-up 30 days after an event | Medium | S |
 
@@ -50,10 +51,10 @@
 
 | Idea | Why not |
 |---|---|
-| Emailing or integrating the caterer | Cut by the case. The host decides. |
+| Emailing or integrating the caterer | Cut by the brief. The host decides. |
 | WhatsApp or SMS | Guests are reachable by email only |
 | Guest accounts or a form | Guests answer in their own words |
-| Progress emails to the host | The case lists every email that may exist |
+| Progress emails to the host | The brief lists every email that may exist |
 | Predicting no-shows into the headcount | A guess inside a number people trust |
 
 ## Risks to watch

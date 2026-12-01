@@ -18,7 +18,7 @@ The template holds **one** sample row per sheet, not three, so these are all the
 
 The cells are stored as inline strings, so the parser is tested against this file itself.
 
-**Changed 1 Dec 2026 by the owner:** Resend replaces Gmail for sending and receiving. Gmail stays as an option. The schedule is every 30 seconds.
+**Changed 1 Dec 2026 by the owner:** the passcode and the reply lab are removed. Resend replaces Gmail for sending and receiving. Gmail stays as an option. The schedule is every 30 seconds.
 
 ## 1. Components map
 
@@ -26,7 +26,7 @@ The cells are stored as inline strings, so the parser is tested against this fil
 |---|---|
 | **Trigger** | Host uploads a roster. After that, one Supabase `pg_cron` call a minute to `POST /api/tick` (decided 1 Dec 2026; GitHub Actions is the 5 minute backup). |
 | **Input** | One `.xlsx` roster. Guest reply emails. |
-| **Context** | Event rules from the file, guest history, the case rules (in code). |
+| **Context** | Event rules from the file, guest history, the brief's rules (in code). |
 | **Processing** | Roster validation, state machine, policy gate, reminder timing, seat allocation. All plain code. |
 | **AI** | One job: turn a guest's own words into a checked `ReplyResult`. It cannot pick a recipient or send mail. |
 | **Output** | Guest emails; host rejection, escalation and Final headcount emails; dashboard. |
@@ -88,7 +88,7 @@ To the host: rejection, escalation (one per silent VIP), Final headcount (exactl
 
 1. **Public repo** (your message) over private (the prompt).
 2. **120-guest events do not fit personal Gmail.** The prompt's worst case is guests × 5, so 120 guests needs 600+ against a limit of 500. The preflight refuses anything above about 99 guests until `DAILY_SEND_LIMIT` is raised on Google Workspace (2,000).
-3. **Dashboards need the passcode too.** They show names, emails and allergies, and the link is public.
+3. **Access:** open while on the test sender, private links and closed uploads with a real domain (see SECURITY.md).
 4. **Re-uploading an event ID** that is running is refused. A closed event must be archived by the host first, so nobody is invited twice by accident.
 5. **A follow-up like "also, I'm allergic to peanuts"** adds to the yes rather than counting as unclear.
 6. **Shared address:** if one person at an address opts out, that address is not emailed again in that event.

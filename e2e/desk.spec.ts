@@ -3,24 +3,18 @@ import { expect, test } from "@playwright/test";
 
 // Playwright cannot load ExcelJS as an ES module.
 const ExcelJS = createRequire(import.meta.url)("exceljs") as typeof import("exceljs");
-const PASS = "demo-passcode"; // the in-memory demo server's passcode, not a secret
 async function roster(code: string, guests: (string | null)[][], host: string | null = "host@example.com") {
   const wb = new ExcelJS.Workbook();
   const g = wb.addWorksheet("Guests"); g.addRow(["guest_id", "name", "email", "vip"]); for (const r of guests) g.addRow(r);
   const e = wb.addWorksheet("Event"); e.addRow(["event_id", "event_name", "venue_capacity", "host_email", "reminder_gap_minutes", "rsvp_window_minutes"]); e.addRow([code, "Test Dinner", 10, host, 10, 60]);
   return { name: `${code}.xlsx`, mimeType: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", buffer: Buffer.from(await wb.xlsx.writeBuffer()) };
 }
-const upload = async (page: import("@playwright/test").Page, file: Awaited<ReturnType<typeof roster>>, pass = PASS) => {
+const upload = async (page: import("@playwright/test").Page, file: Awaited<ReturnType<typeof roster>>) => {
   await page.goto("/");
-  await page.getByLabel("Passcode").fill(pass);
   await page.getByLabel("Guest list file").setInputFiles(file);
-  await page.getByRole("button", { name: "Check and send invites" }).click();
+  await page.getByRole("button", { name: "Validate and send invites" }).click();
 };
 
-test("a wrong passcode is refused", async ({ page }) => {
-  await upload(page, await roster("EV-X", [["G1", "A", "a@example.com", "No"]]), "nope");
-  await expect(page.getByText("That passcode is not right.")).toBeVisible();
-});
 test("a broken list is explained, row by row, and nothing is sent to guests", async ({ page }) => {
   await upload(page, await roster("EV-E1", [["G1", "A", null, "No"], ["G1", "B", "b@example.com", "perhaps"]]));
   await expect(page.getByText("Not accepted. No emails have been sent to guests.")).toBeVisible();
@@ -43,18 +37,21 @@ test("a good list is accepted and the dashboard shows it live", async ({ page })
   await upload(page, await roster("EV-E3", [["G1", "Neha", "neha@example.com", "Yes"]]));
   await expect(page.getByText(/is already running/)).toBeVisible();
 });
-test("event pages and files need the passcode", async ({ page, request }) => {
-  await page.goto("/events");
-  await expect(page).toHaveURL(/login/);
-  expect((await request.get("/api/events/00000000-0000-0000-0000-000000000000/csv")).status()).toBe(401);
+test("nothing asks for a passcode, and what must stay closed is closed", async ({ page, request }) => {
+  for (const path of ["/", "/events", "/simulator"]) { await page.goto(path); await expect(page.getByText(/passcode/i)).toHaveCount(0); }
   expect((await request.post("/api/tick")).status()).toBe(401);
-  expect((await request.post("/api/read-reply", { data: { text: "yes" } })).status()).toBe(401);
-  await page.getByLabel("Passcode").fill(PASS);
-  await page.getByRole("button", { name: "Open the desk" }).click();
-  await expect(page.getByRole("heading", { name: "Events" })).toBeVisible();
+  expect((await request.post("/api/upload", { headers: { Origin: "https://elsewhere.example" }, multipart: { a: "b" } })).status()).toBe(403);
+  expect((await request.post("/api/read-reply")).status()).toBe(404);
+  expect((await request.get("/api/events/00000000-0000-4000-8000-000000000000/csv")).status()).toBe(404);
+  expect((await page.goto("/events/00000000-0000-4000-8000-000000000000"))!.status()).toBe(404);
+});
+test("the status strip and the roster guide are on the first page", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByText("Operational")).toBeVisible();
+  for (const c of ["guest_id", "reminder_gap_minutes", "rsvp_window_minutes"]) await expect(page.getByRole("cell", { name: c })).toBeVisible();
 });
 test("a closed event shows the exact email and both downloads", async ({ page }) => {
-  await page.goto("/login"); await page.getByLabel("Passcode").fill(PASS); await page.getByRole("button", { name: "Open the desk" }).click();
+  await page.goto("/events");
   await page.getByRole("link", { name: /EV-01/ }).click();
   await expect(page.locator("pre.mail")).toHaveText("G001 | ATTENDING | 2\nG002 | ATTENDING | 3\nG003 | DECLINED | 0\nG004 | NO_REPLY | 0\nG005 | WAITLISTED | 0\nG006 | ATTENDING | 1\n\nTOTAL HEADCOUNT | 6\nDIETARY | vegetarian | 1\nDIETARY | jain | 3\nDIETARY | no requirement given | 2");
   const [d] = await Promise.all([page.waitForEvent("download"), page.getByRole("link", { name: "Kitchen sheet CSV" }).click()]);
@@ -62,7 +59,7 @@ test("a closed event shows the exact email and both downloads", async ({ page })
 });
 test("the simulator replays a whole event", async ({ page }) => {
   await page.goto("/simulator");
-  await page.getByRole("button", { name: /Difficult guests/ }).click();
+  await page.getByRole("button", { name: /Offsite with mixed responses/ }).click();
   await expect(page.getByText("TOTAL HEADCOUNT | 4").first()).toBeVisible();
   await expect(page.getByText("peanut allergy x1")).toBeVisible();
 });

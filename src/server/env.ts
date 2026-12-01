@@ -1,7 +1,7 @@
 import "server-only";
 import { bareAddress } from "@/mail/text";
 
-const KEYS = ["DATABASE_URL", "RESEND_API_KEY", "RESEND_FROM", "RESEND_INBOUND_DOMAIN", "GMAIL_USER", "GMAIL_APP_PASSWORD", "LLM_PROVIDER", "LLM_API_KEY", "LLM_MODEL", "CRON_SECRET", "UPLOAD_PASSCODE"] as const;
+const KEYS = ["DATABASE_URL", "RESEND_API_KEY", "RESEND_FROM", "RESEND_INBOUND_DOMAIN", "GMAIL_USER", "GMAIL_APP_PASSWORD", "LLM_PROVIDER", "LLM_API_KEY", "LLM_MODEL", "CRON_SECRET"] as const;
 export type EnvKey = (typeof KEYS)[number];
 export const mailProvider = (): "resend" | "gmail" => (process.env.MAIL_PROVIDER?.trim() === "gmail" ? "gmail" : "resend");
 export const MAIL_KEYS = (): EnvKey[] => (mailProvider() === "gmail" ? ["GMAIL_USER", "GMAIL_APP_PASSWORD"] : ["RESEND_API_KEY", "RESEND_FROM", "RESEND_INBOUND_DOMAIN"]);

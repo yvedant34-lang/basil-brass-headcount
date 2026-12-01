@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useRef, useState } from "react";
+import { remember } from "./MyEvents";
 import type { UploadOutcome } from "@/engine/upload";
 
 type Shown = UploadOutcome | { status: "error"; message: string };
@@ -22,11 +23,12 @@ export function UploadForm() {
     if (!file) { setResult({ status: "error", message: "Choose an .xlsx file first." }); return; }
     setBusy(true); setResult(null);
     const data = new FormData();
-    data.set("passcode", String(new FormData(e.currentTarget).get("passcode") ?? ""));
     data.set("file", file);
     try {
       const res = await fetch("/api/upload", { method: "POST", body: data });
-      setResult((await res.json()) as Shown);
+      const r = (await res.json()) as Shown;
+      if (r.status === "accepted") remember({ id: r.eventId, code: r.code, name: r.name });
+      setResult(r);
     } catch { setResult({ status: "error", message: "The upload did not reach us. Check your connection and try again." }); }
     setBusy(false);
     requestAnimationFrame(() => out.current?.focus());
@@ -35,17 +37,13 @@ export function UploadForm() {
     <>
       <form onSubmit={submit}>
         <div className="field">
-          <label className="label" htmlFor="passcode">Passcode</label>
-          <input className="input" id="passcode" name="passcode" type="password" autoComplete="current-password" required />
-        </div>
-        <div className="field">
           <label className={over ? "drop over" : "drop"} onDragOver={(e) => { e.preventDefault(); setOver(true); }} onDragLeave={() => setOver(false)} onDrop={(e) => { e.preventDefault(); setOver(false); take(e.dataTransfer.files[0]); }}>
             <input type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" aria-label="Guest list file" onChange={(e) => take(e.target.files?.[0])} />
             <b>{file ? file.name : "Drop the guest list here"}</b>
             <span className="small">{file ? "Choose a different file" : "or choose an .xlsx file"}</span>
           </label>
         </div>
-        <button className="btn" disabled={busy}>{busy ? "Checking the file" : "Check and send invites"}</button>
+        <button className="btn" disabled={busy}>{busy ? "Checking the file" : "Validate and send invites"}</button>
       </form>
       <div ref={out} tabIndex={-1} role="status" aria-live="polite">{result && <Result r={result} />}</div>
     </>

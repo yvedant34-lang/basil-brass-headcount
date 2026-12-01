@@ -21,7 +21,7 @@ Also tested: model outage, inbox outage, provider outage, mid-send crash, bounce
 
 The Excel file: `excel-to-email.test.ts` uploads real workbooks and checks every send minute against `reminder_gap_minutes` and `rsvp_window_minutes`, and that capacity, VIPs, host, IDs, order and addresses come from the cells. Resend: `resend.test.ts`.
 
-## Choices the case leaves open
+## Choices the brief leaves open
 
 | Choice | Set in |
 |---|---|
