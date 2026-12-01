@@ -17,7 +17,7 @@
 | **"If it closed now" projection and capacity bar** | The host sees an overflow coming, using the same allocator as the close |
 | **Allergy watch** with exact words, and a flag when the model may have missed one | The costliest mistake gets a human look |
 | **Kitchen sheet CSV** | One row per seated person, for the host to forward |
-| **Crash-safe sending** checked against the Sent folder | No duplicates, no silent losses |
+| **Crash-safe sending** with idempotency keys | No duplicates, no silent losses |
 | **Evidence timeline** per guest | "Why is G014 declined?" has an answer on screen |
 | **Simulator and reply lab** | A two-hour event in a second; any reply, read live |
 | Send budget preflight, health check, golden-set accuracy | Failures are seen before they cost money |
@@ -29,7 +29,7 @@
 | **Host decisions on silent VIPs.** The host marks a VIP in or out after the close, and the dashboard recalculates | High | S | No email to guests; the sent headcount is never rewritten |
 | **Host-approved waitlist promotion** when a guest drops out late | High | M | The host clicks; the system never promises a seat |
 | **Guest opt-out list across events** | High | S | Honours "leave me alone" beyond one event; needs a rule for shared test inboxes |
-| **Per-event send domain** on Google Workspace or a paid email API | High | M | Removes the 99-guest limit and spam risk |
+| **Verified agency domain on a paid Resend plan** | High | S | Needed before any event above about 14 guests |
 | **Event date, time and venue** columns in the template | Medium | S | Fewer "what time?" replies that read as unclear |
 | **Invites in Hindi and Marathi** next to English | Medium | S | Same questions, same rules |
 
@@ -58,4 +58,4 @@
 
 ## Risks to watch
 
-Gmail limits and spam filters; model misreads; free-tier data use; Vercel Hobby's non-commercial terms; roster quality.
+Resend plan limits and spam filters; model misreads; free-tier data use; Vercel Hobby's non-commercial terms; roster quality.

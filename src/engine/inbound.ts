@@ -53,7 +53,7 @@ const isLate = (e: EventRow, at: Date) => e.status !== "running" || (!!e.closeAt
 /** Returns true when the whole inbox was read. */
 export async function readInbox(deps: Deps, budgetMs: number): Promise<boolean> {
   for (;;) {
-    const batch = await deps.inbox.fetchUnseen(25);
+    const batch = await deps.inbox.fetchUnseen(25, (ids) => deps.store.inboundKnown(ids));
     for (const m of batch) await saveOne(deps, m);
     if (batch.length) await deps.inbox.markSeen(batch.map((m) => m.uid));
     if (batch.length < 25) return true;

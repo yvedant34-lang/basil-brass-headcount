@@ -10,6 +10,8 @@ export const MAX_GUESTS = 200;
 export const MAX_FILE_BYTES = 1_000_000;
 export const EXPECTED_WINDOW_MINUTES = 120;
 export const EMAILS_PER_GUEST_WORST_CASE = 5;
+/** A reply and an answer to the clarification. Only counted where the provider counts received mail. */
+export const REPLIES_PER_GUEST_RESERVED = 2;
 export const MAX_SEND_ATTEMPTS = 3;
 /** How long the close may wait for replies that arrived in time but could not be read yet. */
 export const CLOSE_GRACE_MINUTES = 15;

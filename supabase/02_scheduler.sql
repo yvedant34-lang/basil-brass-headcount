@@ -1,4 +1,4 @@
--- One call a minute to POST /api/tick. The URL and the secret live in Supabase Vault, not here.
+-- One call every 30 seconds to POST /api/tick while an event is live, otherwise one every two minutes. The URL and the secret live in Supabase Vault, not here.
 create extension if not exists pg_cron;
 create extension if not exists pg_net with schema extensions;
 
@@ -26,8 +26,11 @@ language sql security definer set search_path = '' as $$
     timeout_milliseconds := 25000)
   from vault.decrypted_secrets u, vault.decrypted_secrets s
   where u.name = 'basil_tick_url' and s.name = 'basil_tick_secret'
+    and (exists (select 1 from basil.events e where e.status in ('running', 'closing'))
+      or exists (select 1 from basil.messages m where m.state in ('queued', 'sending', 'pending'))
+      or extract(epoch from now())::bigint % 120 < 30)
 $$;
 revoke all on function basil.call_tick() from public, anon, authenticated, basil_app;
 
-select cron.schedule('basil-tick', '* * * * *', 'select basil.call_tick()');
+select cron.schedule('basil-tick', '30 seconds', 'select basil.call_tick()');
 select cron.schedule('basil-cron-cleanup', '17 0 * * *', $$delete from cron.job_run_details where end_time < now() - interval '2 days'$$);

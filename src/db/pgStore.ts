@@ -142,6 +142,12 @@ export class PgStore implements Store {
     const { receivedAt, note, ...rest } = m;
     return (await this.db.insert(messages).values({ ...rest, direction: "in", error: note, createdAt: receivedAt }).onConflictDoNothing().returning())[0] ?? null;
   }
+  async inboundKnown(ids: string[]) {
+    if (!ids.length) return new Set<string>();
+    const rows = await this.db.select({ id: messages.messageId }).from(messages).where(and(eq(messages.direction, "in"), inArray(messages.messageId, ids)));
+    return new Set(rows.map((r) => r.id!));
+  }
+  async receivedSince(since: Date) { return (await this.db.select({ n: count() }).from(messages).where(and(eq(messages.direction, "in"), gte(messages.createdAt, since))))[0]!.n; }
   async pendingReplies() { return this.db.select().from(messages).where(eq(messages.state, "pending")).orderBy(asc(messages.createdAt)); }
   async classifications(eventId: string) {
     const rows = await this.db.select().from(classifications).where(eq(classifications.eventId, eventId)).orderBy(asc(classifications.at));

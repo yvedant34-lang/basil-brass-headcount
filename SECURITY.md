@@ -19,7 +19,7 @@
 
 ## Personal data
 
-Names, email addresses, replies and allergies are stored. Allergies are health data. They are shown only behind the passcode. Reply text, with quotes and signatures removed, is sent to the chosen model provider; the guest's address and name are not added to it. Gemini's free tier may use submitted text to improve Google's products, so use a paid key for real guests.
+Names, email addresses, replies and allergies are stored. Allergies are health data. They are shown only behind the passcode. Resend carries the email and keeps it for 30 days. Reply text, with quotes and signatures removed, is sent to the chosen model provider; the guest's address and name are not added to it. Gemini's free tier may use submitted text to improve Google's products, so use a paid key for real guests.
 
 To erase an event, delete its row in `basil.events`; guests, messages, classifications and audit rows go with it.
 

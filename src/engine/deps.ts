@@ -12,6 +12,8 @@ export interface Deps {
   /** The system's own mailbox address. */
   mailboxUser: string;
   dailySendLimit: number;
+  /** Some providers count received emails against the same daily limit. */
+  receivedCounts?: boolean;
   /** Real elapsed milliseconds, so a tick can stop itself. */
   elapsed(): number;
 }

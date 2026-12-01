@@ -2,11 +2,11 @@ import { addMinutes } from "@/domain/clock";
 import { CLOSE_GRACE_MINUTES, TICK_BUDGET_MS } from "@/domain/constants";
 import { guestBody, subjectFor } from "@/domain/emails";
 import { canSend } from "@/domain/policy";
-import type { EventRow, GuestEmailKind } from "@/domain/types";
+import { GUEST_KINDS, type EventRow, type GuestEmailKind } from "@/domain/types";
 import { computeClose } from "./close";
 import type { Deps } from "./deps";
 import { readInbox, readReplies } from "./inbound";
-import { deliver, messageIdFor, policyView } from "./send";
+import { deliver, messageIdFor, policyView, usedLast24h } from "./send";
 
 export interface TickReport { ran: boolean; inboxRead: boolean; repliesRead: number; repliesWaiting: number; closed: string[]; queued: number; sent: number; problems: string[] }
 
@@ -24,6 +24,7 @@ export async function runTick(deps: Deps): Promise<TickReport> {
     // Replies first, so nobody who has just answered is reminded.
     try { report.inboxRead = recent ? await readInbox(deps, 8_000) : true; } catch (e) { report.problems.push(`inbox: ${msg(e)}`); }
     if (report.inboxRead) await deps.store.setState("inbox_read", pollStarted);
+    try { await readFailures(deps); } catch (e) { report.problems.push(`delivery reports: ${msg(e)}`); }
     const replies = await readReplies(deps, 14_000);
     report.repliesRead = replies.processed;
     report.repliesWaiting = replies.waiting;
@@ -40,6 +41,19 @@ export async function runTick(deps: Deps): Promise<TickReport> {
   return ran ? report : { ...report, ran: false };
 }
 const msg = (e: unknown) => (e instanceof Error ? e.message.slice(0, 200) : "unknown error");
+
+/** Bounces, where the provider reports them instead of mailing them. */
+async function readFailures(deps: Deps): Promise<void> {
+  const live = await deps.store.liveEvents();
+  if (!deps.inbox.failures || !live.length) return;
+  const since = new Date(Math.min(...live.map((e) => e.createdAt.getTime())));
+  for (const f of await deps.inbox.failures(since)) {
+    const m = await deps.store.outboundByMessageIds(f.messageIds);
+    if (!m || !live.some((e) => e.id === m.eventId)) continue;
+    if (m.guestId && (GUEST_KINDS as readonly string[]).includes(m.kind)) await deps.store.markUnreachable(m.guestId, f.reason, deps.clock.now());
+    else if (m.state === "sent") await deps.store.setMessage(m.id, { state: "failed", error: f.reason });
+  }
+}
 
 async function closeDue(deps: Deps): Promise<string[]> {
   const { store, clock } = deps;
@@ -92,7 +106,7 @@ async function recoverStuck(deps: Deps, report: TickReport): Promise<void> {
 export async function drainQueue(deps: Deps, report: Pick<TickReport, "sent" | "problems">, budgetMs = TICK_BUDGET_MS): Promise<void> {
   const tickStart = deps.clock.now();
   while (deps.elapsed() < budgetMs) {
-    const left = deps.dailySendLimit - (await deps.store.sentSince(addMinutes(deps.clock.now(), -24 * 60)));
+    const left = deps.dailySendLimit - (await usedLast24h(deps));
     if (left <= 0) { report.problems.push("daily send limit reached"); return; }
     const batch = await deps.store.claim(Math.min(BATCH, left), deps.clock.now(), tickStart);
     if (!batch.length) return;

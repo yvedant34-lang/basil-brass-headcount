@@ -35,7 +35,7 @@ npm run test:e2e        # browser tests
 
 ## Switch it on
 
-1. A Gmail account for the system with 2 Step Verification and an [App Password](https://myaccount.google.com/apppasswords).
+1. A [Resend](https://resend.com) account: a **Full access** API key, a verified sending domain, and the receiving domain (`….resend.app`) from Emails, Receiving. Gmail works too with `MAIL_PROVIDER=gmail`.
 2. A Postgres database. Apply `drizzle/0000_init.sql`, then `supabase/01_app_role.sql` and `supabase/02_scheduler.sql`. `scripts/db-credential.ts` makes the login.
 3. A model API key (Gemini or Anthropic).
 4. Link the project (`vercel link`), then:
@@ -59,14 +59,17 @@ npm run smoke -- --url https://your-app.vercel.app
 | Command | What it proves |
 |---|---|
 | `npm test` | Every hard rule, validation reason, policy branch and failure mode |
+| `tests/excel-to-email.test.ts` | Real workbooks, uploaded: every reminder and close lands on the minute the file gives |
 | `npm run db:check` | On the live database: of three racing callers, exactly one uploads, sends, closes, ticks |
 | `npm run eval` | Reply reading accuracy on the golden set, against the real model, with every miss listed |
 | `npm run smoke -- --url` | A deployment is healthy and gives the exact case result |
-| `GET /api/health` | Database, SMTP, IMAP, model key and scheduler, and which one failed |
+| `GET /api/health` | Database, sending, receiving, model key and scheduler, and which one failed |
 
 ## Known limits
 
-- **Personal Gmail allows about 500 recipients a day.** The preflight reserves five emails per guest, so it accepts up to 99 guests at once. For 120, use Google Workspace and set `DAILY_SEND_LIMIT=2000`.
+- **Resend delivers to guests only from a verified domain.** `onboarding@resend.dev` reaches the account owner alone.
+- **Resend's free plan is 100 emails a day, and received replies count.** The preflight reserves 7 per guest (5 sends, 2 replies), so it accepts about 14 guests. A 120 guest event needs a paid plan; set `DAILY_SEND_LIMIT` to match.
+- **Resend refuses `example.com` and `test.com` addresses**, so replace the template's sample row before a live upload.
 - **Replies can be misread.** The confidence gate and the single clarification contain it. `npm run eval` measures it.
 - **Gemini's free tier may use submitted text to improve Google's products.** Replies can mention health (allergies). Use a paid key for real guests.
 - **Vercel Hobby is for non commercial use.** Move to Pro before the agency runs it for clients.

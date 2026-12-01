@@ -19,6 +19,8 @@ Each hard rule lives in one place and has a test named after it. Engine tests ru
 
 Also tested: model outage, inbox outage, provider outage, mid-send crash, bounces, auto replies, late replies, reply matching, duplicate emails, rate limits, leases, CSV formula defusing, quote stripping, SMTP error sorting, the send budget and the reconciliation lock.
 
+The Excel file: `excel-to-email.test.ts` uploads real workbooks and checks every send minute against `reminder_gap_minutes` and `rsvp_window_minutes`, and that capacity, VIPs, host, IDs, order and addresses come from the cells. Resend: `resend.test.ts`.
+
 ## Choices the case leaves open
 
 | Choice | Set in |

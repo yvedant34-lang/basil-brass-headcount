@@ -18,7 +18,7 @@
     "smoke": "tsx scripts/smoke.ts",
     "setup": "tsx scripts/setup.ts",
     "db:generate": "drizzle-kit generate",
-    "dev:demo": "DESK_MODE=demo DATABASE_URL=demo GMAIL_USER=desk@example.test GMAIL_APP_PASSWORD=demo UPLOAD_PASSCODE=demo-passcode CRON_SECRET=demo-cron-secret-0000000000000000 LLM_PROVIDER= LLM_API_KEY= LLM_MODEL= next dev",
+    "dev:demo": "DESK_MODE=demo DATABASE_URL=demo MAIL_PROVIDER=resend RESEND_API_KEY=demo RESEND_FROM=desk@example.test RESEND_INBOUND_DOMAIN=example.test DAILY_SEND_LIMIT=500 UPLOAD_PASSCODE=demo-passcode CRON_SECRET=demo-cron-secret-0000000000000000 LLM_PROVIDER= LLM_API_KEY= LLM_MODEL= next dev",
     "db:check": "tsx scripts/db-check.ts"
   },
   "dependencies": {

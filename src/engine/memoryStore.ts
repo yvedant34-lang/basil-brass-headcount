@@ -111,6 +111,8 @@ export class MemoryStore implements Store {
     this.ms.push(row);
     return { ...row };
   }
+  async inboundKnown(ids: string[]) { return new Set(this.ms.filter((m) => m.direction === "in" && m.messageId && ids.includes(m.messageId)).map((m) => m.messageId!)); }
+  async receivedSince(since: Date) { return this.ms.filter((m) => m.direction === "in" && m.createdAt >= since).length; }
   async pendingReplies() { return this.ms.filter((m) => m.state === "pending").sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime()).map((m) => ({ ...m })); }
   async classifications(eventId: string) { return this.cl.filter((c) => c.eventId === eventId); }
   async audit(a: Omit<AuditRow, "id">) { this.au.push({ ...a, id: randomUUID() }); }

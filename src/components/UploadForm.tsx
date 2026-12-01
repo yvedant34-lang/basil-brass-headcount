@@ -60,11 +60,12 @@ function Result({ r }: { r: Shown }) {
   if (r.status === "accepted") return (
     <div className="result"><h3>Accepted. Invites are going out.</h3>
       <p>{r.code}, {r.name}: {r.guests} {r.guests === 1 ? "guest" : "guests"}. You will get one Final headcount email when the window closes.</p>
+      <ul className="list" style={{ margin: "16px 0" }}><li><span>Read from your file: venue capacity</span><span>{r.capacity} seats</span></li><li><span>Reminder after</span><span>{r.gapMinutes} minutes of silence, twice at most</span></li><li><span>Window closes</span><span>{r.windowMinutes} minutes after the first invite</span></li><li><span>Report goes to</span><span>{r.hostEmail}</span></li></ul>
       <Warnings items={r.warnings} /><p style={{ marginTop: 20 }}><Link className="btn" href={`/events/${r.eventId}`}>Open the event</Link></p></div>
   );
   if (r.status === "over_budget") return (
     <div className="result"><h3>Not accepted: not enough emails left today</h3>
-      <p>In the worst case this event needs {r.needed} emails. {r.left} of the {r.limit} allowed in 24 hours are free, counting events already running. Nothing was sent. Try again later, use a smaller list, or raise the limit by moving the inbox to Google Workspace.</p></div>
+      <p>In the worst case this event needs {r.needed} emails. {r.left} of the {r.limit} allowed in 24 hours are free, counting events already running. Nothing was sent. Try again later, use a smaller list, or raise the limit with a larger mail plan.</p></div>
   );
   return (
     <div className="result"><h3>Not accepted. No emails have been sent to guests.</h3>

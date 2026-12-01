@@ -1,6 +1,7 @@
 import { ImapFlow } from "imapflow";
 import { simpleParser, type AddressObject } from "mailparser";
 import nodemailer from "nodemailer";
+import { htmlToText } from "./text";
 import { MailProviderDown, MailRejected, MailUncertain, type Inbox, type InboundEmail, type Mailer } from "./types";
 
 export interface GmailConfig { user: string; appPassword: string }
@@ -50,7 +51,7 @@ export async function parseInbound(uid: string, source: Buffer, internalDate: Da
   for (const l of p.headerLines) headers[l.key] = l.line.slice(l.line.indexOf(":") + 1).replace(/\r?\n\s+/g, " ").trim();
   const delivered = ["delivered-to", "x-original-to", "x-forwarded-to"].map((h) => headers[h]).filter((x): x is string => !!x);
   const report = p.attachments.filter((a) => /^(message|text)\//.test(a.contentType)).map((a) => a.content.toString("utf8")).join("\n");
-  const html = p.html ? p.html.replace(/<(br|\/p|\/div)[^>]*>/gi, "\n").replace(/<[^>]+>/g, "") : "";
+  const html = p.html ? htmlToText(p.html) : "";
   const isReport = /multipart\/report/i.test(headers["content-type"] ?? "");
   return {
     uid, messageId: p.messageId ?? `<no-id-${uid}-${internalDate.getTime()}>`, from: list(p.from)[0] ?? "", recipients: [...list(p.to), ...list(p.cc), ...delivered],

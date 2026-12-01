@@ -9,6 +9,7 @@ import { chmodSync, existsSync, readFileSync, writeFileSync } from "node:fs";
 import postgres from "postgres";
 import { checkModel } from "../src/llm/providers";
 import { checkImap, checkSmtp } from "../src/mail/gmail";
+import { checkResendReceiving, checkResendSending } from "../src/mail/resend";
 
 function ask(label: string, hidden = true): Promise<string> {
   const { stdin, stdout } = process;
@@ -43,26 +44,41 @@ const run = (cmd: string, args: string[], input: string) => spawnSync(cmd, args,
 console.log("\nBasil & Brass setup. Typing is hidden where it should be.\n");
 const env: Record<string, string> = {};
 env.DATABASE_URL = await value("DATABASE_URL", "Postgres connection string");
-env.GMAIL_USER = await value("GMAIL_USER", "Gmail address of the RSVP inbox (Enter to skip for now)", { hidden: false, skippable: true, valid: (v) => /^[^@\s+]+@[^@\s]+\.[^@\s]+$/.test(v), hint: "A full address, without a + part." });
-env.GMAIL_APP_PASSWORD = env.GMAIL_USER ? (await value("GMAIL_APP_PASSWORD", "Google App Password (16 letters)", { valid: (v) => v.replace(/\s/g, "").length === 16, hint: "An App Password is 16 letters. Make one at myaccount.google.com/apppasswords" })).replace(/\s/g, "") : "";
+env.MAIL_PROVIDER = await value("MAIL_PROVIDER", "Mail provider, resend or gmail", { hidden: false, fallback: "resend", valid: (v) => ["resend", "gmail"].includes(v), hint: "Type resend or gmail." });
+if (env.MAIL_PROVIDER === "resend") {
+  env.RESEND_API_KEY = await value("RESEND_API_KEY", "Resend API key, with Full access (resend.com/api-keys)", { valid: (v) => v.startsWith("re_"), hint: "It starts with re_" });
+  env.RESEND_FROM = await value("RESEND_FROM", "From address on your verified domain (or onboarding@resend.dev to test with your own address only)", { hidden: false, valid: (v) => /^[^\s<>]+@[^\s<>]+\.[^\s<>]+$/.test(v), hint: "Just the address, such as rsvp@yourdomain.in" });
+  env.RESEND_INBOUND_DOMAIN = (await value("RESEND_INBOUND_DOMAIN", "Receiving domain, such as abc123.resend.app (Resend, Emails, Receiving)", { hidden: false, valid: (v) => /^([^\s@]+@)?[a-z0-9.-]+\.[a-z]+$/i.test(v), hint: "A domain, such as abc123.resend.app" })).replace(/^.*@/, "");
+  env.DAILY_SEND_LIMIT = await value("DAILY_SEND_LIMIT", "Emails a day on your Resend plan, sent plus received", { hidden: false, fallback: "100", valid: (v) => /^[1-9]\d*$/.test(v), hint: "A whole number. The free plan is 100." });
+} else {
+  env.GMAIL_USER = await value("GMAIL_USER", "Gmail address of the RSVP inbox", { hidden: false, valid: (v) => /^[^@\s+]+@[^@\s]+\.[^@\s]+$/.test(v), hint: "A full address, without a + part." });
+  env.GMAIL_APP_PASSWORD = (await value("GMAIL_APP_PASSWORD", "Google App Password (16 letters)", { valid: (v) => v.replace(/\s/g, "").length === 16, hint: "An App Password is 16 letters. Make one at myaccount.google.com/apppasswords" })).replace(/\s/g, "");
+  env.DAILY_SEND_LIMIT = process.env.DAILY_SEND_LIMIT || "500";
+}
 env.LLM_PROVIDER = await value("LLM_PROVIDER", "Model provider, gemini or anthropic", { hidden: false, fallback: "gemini", valid: (v) => ["gemini", "anthropic"].includes(v), hint: "Type gemini or anthropic." });
 env.LLM_API_KEY = await value("LLM_API_KEY", "Model API key");
 env.LLM_MODEL = await value("LLM_MODEL", "Model id", { hidden: false, fallback: env.LLM_PROVIDER === "gemini" ? "gemini-3.5-flash-lite" : "claude-opus-5-5" });
 env.UPLOAD_PASSCODE = await value("UPLOAD_PASSCODE", "Upload passcode the host will type (8 or more characters)", { valid: (v) => v.length >= 8, hint: "At least 8 characters." });
 env.APP_BASE_URL = (await value("APP_BASE_URL", "Public address, https://...vercel.app", { hidden: false, valid: (v) => /^https:\/\/[A-Za-z0-9.-]+\/?$/.test(v), hint: "It starts with https:// and has no path." })).replace(/\/$/, "");
 env.CRON_SECRET = process.env.CRON_SECRET || randomBytes(32).toString("base64url");
-env.DAILY_SEND_LIMIT = process.env.DAILY_SEND_LIMIT || "500";
 env.APP_TIMEZONE = process.env.APP_TIMEZONE || "Asia/Kolkata";
 
 console.log("\nChecking that each one works:");
-const gmail = { user: env.GMAIL_USER, appPassword: env.GMAIL_APP_PASSWORD };
 let bad = 0;
 async function test(name: string, fn: () => Promise<unknown>) {
-  try { await fn(); console.log(`  ok    ${name}`); } catch (e) { bad++; const x = e as { code?: string; status?: number; authenticationFailed?: boolean }; console.log(`  FAIL  ${name} (${x.authenticationFailed ? "login refused" : x.code ?? x.status ?? "failed"})`); }
+  try { const note = await fn(); console.log(`  ok    ${name}${typeof note === "string" && note !== "ok" ? ` (${note})` : ""}`); } catch (e) { bad++; const x = e as { code?: string; status?: number; errorName?: string; authenticationFailed?: boolean }; console.log(`  FAIL  ${name} (${x.authenticationFailed ? "login refused" : x.errorName ?? x.code ?? x.status ?? "failed"})`); }
 }
 const sql = postgres(env.DATABASE_URL, { max: 1, prepare: false, ssl: "require", connect_timeout: 10 });
 await test("database", () => sql`select 1 from basil.events limit 1`);
-if (gmail.user) { await test("Gmail sending", () => checkSmtp(gmail)); await test("Gmail receiving", () => checkImap(gmail)); } else console.log("  skip  Gmail (uploads stay off until it is added)");
+if (env.MAIL_PROVIDER === "resend") {
+  const resend = { apiKey: env.RESEND_API_KEY!, from: env.RESEND_FROM!, inboundDomain: env.RESEND_INBOUND_DOMAIN! };
+  await test("Resend sending", () => checkResendSending(resend));
+  await test("Resend receiving", () => checkResendReceiving(resend));
+} else {
+  const gmail = { user: env.GMAIL_USER!, appPassword: env.GMAIL_APP_PASSWORD! };
+  await test("Gmail sending", () => checkSmtp(gmail));
+  await test("Gmail receiving", () => checkImap(gmail));
+}
 await test(`model ${env.LLM_MODEL}`, () => checkModel({ provider: env.LLM_PROVIDER!, apiKey: env.LLM_API_KEY!, model: env.LLM_MODEL! }));
 if (bad) { console.log("\nNothing was stored. Fix the failures above and run npm run setup again.\n"); await sql.end(); process.exit(1); }
 

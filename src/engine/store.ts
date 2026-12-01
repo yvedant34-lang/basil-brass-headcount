@@ -61,6 +61,8 @@ export interface Store {
 
   /** Returns null when this email was already saved. */
   saveInbound(m: NewInbound): Promise<MessageRow | null>;
+  inboundKnown(messageIds: string[]): Promise<Set<string>>;
+  receivedSince(since: Date): Promise<number>;
   pendingReplies(): Promise<MessageRow[]>;
   classifications(eventId: string): Promise<ClassificationRow[]>;
 

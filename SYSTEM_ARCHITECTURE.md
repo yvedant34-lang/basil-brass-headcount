@@ -6,7 +6,7 @@
 flowchart LR
   subgraph T[Trigger]
     U[Host uploads roster]
-    C[Supabase pg_cron, every minute]
+    C[Supabase pg_cron, every 30 seconds]
     B[GitHub Actions, every 5 minutes, backup]
   end
   subgraph I[Input]
@@ -49,20 +49,21 @@ The hexagon is a person. There is no box, field, setting or code path that can e
 
 ## One minute in the life of the system
 
-`runTick(deps)` in `src/engine/tick.ts` is the whole engine. Production gives it Postgres, Gmail, the model and the real clock. The simulator gives it memory and a virtual clock. The rules are the same functions.
+`runTick(deps)` in `src/engine/tick.ts` is the whole engine. Production gives it Postgres, Resend (or Gmail), the model and the real clock. The simulator gives it memory and a virtual clock. The rules are the same functions.
 
 ```mermaid
 sequenceDiagram
   participant S as Scheduler
   participant T as POST /api/tick
   participant DB as Postgres
-  participant IM as Gmail IMAP
+  participant IM as Resend receiving
   participant AI as Model
-  participant SM as Gmail SMTP
+  participant SM as Resend sending
   S->>T: Bearer CRON_SECRET
   T->>DB: take the lease (one tick at a time)
-  T->>IM: fetch unseen
-  T->>DB: save each email, then mark it seen
+  T->>IM: list received mail, fetch what is not saved
+  T->>DB: save each email
+  T->>SM: ask for bounces and complaints
   T->>AI: read each saved reply
   Note over T,AI: Model down: the reply waits. It is never called unclear.
   T->>DB: status, classification, audit and clarification in one transaction
@@ -96,6 +97,20 @@ stateDiagram-v2
 ```
 
 At the close: ATTENDING becomes `ATTENDING` or `WAITLISTED`, UNCLEAR becomes `UNRESOLVED_STATUS` (`DECLINED`), DECLINED and OPTED_OUT become `DECLINED`, INVITED becomes `NO_REPLY` and, for a VIP, an escalation.
+
+## The clock and the Excel file
+
+| Cell | What it decides |
+|---|---|
+| `rsvp_window_minutes` | close = first invite sent + this, exactly |
+| `reminder_gap_minutes` | reminder when this long has passed since that guest's last email, if the window is still open, twice at most |
+| `venue_capacity` | seats that can be allocated |
+| `vip` | seating priority and escalation |
+| `host_email` | the only host address that can be written to |
+| `event_id`, `event_name` | the subject tag and the wording |
+| `guest_id`, row order | the lines of the Final headcount |
+
+The live schedule runs every 30 seconds, so an email leaves at most about half a minute after its minute, plus sending time. `closeAt` is stored, so a late tick never extends the window: a reply received after it is late whenever it is read. An outage can delay the close by up to 15 minutes to save replies that arrived in time.
 
 ## Data model
 
@@ -150,17 +165,17 @@ The brief's `ReplyResult` gained three things for this build: `reply_type` (so "
 | Model down or rate limited | Replies wait. No clarification, no reminder. The close waits up to 15 minutes for replies that arrived in time. |
 | Inbox down | The close waits up to 15 minutes, since a yes may be sitting there. |
 | Mail provider down | Nothing is lost and no attempt is used up. T0 has not started if no invite left. |
-| Connection drops mid-send | The row stays "sending". After 3 minutes the Sent folder is searched for our Message-ID. Found: marked sent. Not found: sent again. |
+| Connection drops mid-send | The row stays "sending". After 3 minutes it is sent again with the same idempotency key, so Resend cannot deliver it twice. (Gmail: the Sent folder is searched for our Message-ID first.) |
 | Crash after sending, before saving | Same check, so no duplicate. |
 | One message keeps failing | Retried on later ticks, three times, then shown as failed with a retry button. |
-| Address refused or bounced | Guest marked unreachable. Silent VIPs are still escalated. |
+| Address refused, bounced, suppressed or marked as spam | Guest marked unreachable. Silent VIPs are still escalated. |
 | Two ticks at once | One holds the lease. Constraints and locks hold even without it. |
 | The sums do not reconcile | The Final headcount is held, and the dashboard says why. |
 | Event too big for the send limit | Refused on screen before anything is sent. |
 
 ## Scheduling
 
-Vercel Hobby cron runs at most daily, so it is not used. Supabase `pg_cron` calls `basil.call_tick()` every minute, which posts to `/api/tick` with a secret read from Supabase Vault. GitHub Actions is the backup. Ticks are idempotent.
+Vercel Hobby cron runs at most daily, so it is not used. Supabase `pg_cron` calls `basil.call_tick()` every 30 seconds, which, while an event is live, posts to `/api/tick` with a secret read from Supabase Vault. GitHub Actions is the backup. Ticks are idempotent.
 
 ## Stack
 
@@ -168,7 +183,7 @@ Vercel Hobby cron runs at most daily, so it is not used. Supabase `pg_cron` call
 |---|---|---|
 | App | Next.js 16 App Router, TypeScript, Vercel (Mumbai) | One deployable, near the database |
 | Database | Supabase Postgres, Drizzle | Plain SQL migrations, row locks, partial indexes |
-| Mail | Nodemailer, ImapFlow, Mailparser | Documented, maintained, plain SMTP and IMAP |
+| Mail | Resend REST API behind `Mailer` and `Inbox`; Gmail (Nodemailer, ImapFlow) as an alternative | One key sends and receives; idempotency keys; delivery reports |
 | Roster | ExcelJS | Reads every cell type Excel produces |
 | Model | Gemini or Anthropic behind `Classifier` | Chosen by environment variable |
 | Tests | Vitest, PGlite, Playwright | Same rules on memory and real Postgres |

@@ -28,6 +28,12 @@ export default async function EventPage({ params }: { params: Promise<{ id: stri
             <div><dt className="label">Host</dt><dd className="text">{e.hostEmail}</dd></div>
           </dl>
           <Meter requested={e.requested} capacity={e.capacity} open={open} />
+          <dl className="facts" style={{ marginTop: 28 }} aria-label="Times from the roster">
+            <div><dt className="label">First invite</dt><dd className="text">{e.opensAt || "Sending"}</dd></div>
+            <div><dt className="label">Reminder gap</dt><dd className="text">{e.gap} minutes of silence</dd></div>
+            <div><dt className="label">Reminders from</dt><dd className="text">{e.reminders}</dd></div>
+            <div><dt className="label">Window</dt><dd className="text">{e.window} minutes, closes {e.closesAt || "after the first invite"}</dd></div>
+          </dl>
           <Alerts e={e} />
         </section>
         {e.finalBody && <Final e={e} />}

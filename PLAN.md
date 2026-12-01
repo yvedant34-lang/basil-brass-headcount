@@ -18,6 +18,8 @@ The template holds **one** sample row per sheet, not three, so these are all the
 
 The cells are stored as inline strings, so the parser is tested against this file itself.
 
+**Changed 1 Dec 2026 by the owner:** Resend replaces Gmail for sending and receiving. Gmail stays as an option. The schedule is every 30 seconds.
+
 ## 1. Components map
 
 | Box | What it is |

@@ -8,7 +8,8 @@ import { ProviderUnavailable, type Classifier } from "@/llm/classify";
 import { makeProviderClassifier } from "@/llm/providers";
 import { gmailInbox, gmailMailer } from "@/mail/gmail";
 import { demoWorld } from "@/sim/demo";
-import { dailySendLimit, env, gmailConfig, llmConfig, missingEnv } from "./env";
+import { mailboxOf, resendInbox, resendMailer } from "@/mail/resend";
+import { dailySendLimit, env, gmailConfig, llmConfig, mailProvider, missingEnv, resendConfig } from "./env";
 
 /** `npm run dev:demo`: in-memory store and mailbox, for development and the browser tests. The build removes it from production. */
 const demo = () => (process.env.NODE_ENV === "development" && process.env.DESK_MODE === "demo" ? demoWorld() : null);
@@ -25,9 +26,12 @@ export function liveDeps(): Deps {
   const started = Date.now();
   const d = demo();
   if (d) return { store: d.store, mailer: d.mail, inbox: d.mail, classify: d.classify, clock: systemClock, mailboxUser: "desk@example.test", dailySendLimit: dailySendLimit(), elapsed: () => Date.now() - started };
-  const gmail = gmailConfig();
-  return {
-    store: liveStore(), mailer: gmailMailer(gmail), inbox: gmailInbox(gmail), classify: liveClassifier(), clock: systemClock,
-    mailboxUser: gmail.user, dailySendLimit: dailySendLimit(), elapsed: () => Date.now() - started,
-  };
+  const common = { store: liveStore(), classify: liveClassifier(), clock: systemClock, dailySendLimit: dailySendLimit(), elapsed: () => Date.now() - started };
+  if (mailProvider() === "gmail") {
+    const gmail = gmailConfig();
+    return { ...common, mailer: gmailMailer(gmail), inbox: gmailInbox(gmail), mailboxUser: gmail.user };
+  }
+  const resend = resendConfig();
+  // Resend counts received emails against the same daily limit.
+  return { ...common, mailer: resendMailer(resend), inbox: resendInbox(resend), mailboxUser: mailboxOf(resend), receivedCounts: true };
 }

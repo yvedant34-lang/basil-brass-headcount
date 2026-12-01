@@ -4,14 +4,15 @@ import { handleUpload } from "@/engine/upload";
 import { runTick } from "@/engine/tick";
 import { callerKey, passcodeOk, startSession } from "@/server/auth";
 import { liveDeps } from "@/server/deps";
-import { missingEnv } from "@/server/env";
+import { isTestSender } from "@/mail/resend";
+import { mailProvider, MAIL_KEYS, missingEnv, resendConfig } from "@/server/env";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
 const fail = (status: number, message: string) => NextResponse.json({ status: "error", message }, { status });
 
 export async function POST(req: Request) {
-  const missing = missingEnv(["DATABASE_URL", "GMAIL_USER", "GMAIL_APP_PASSWORD", "UPLOAD_PASSCODE", "CRON_SECRET"]);
+  const missing = missingEnv(["DATABASE_URL", ...MAIL_KEYS(), "UPLOAD_PASSCODE", "CRON_SECRET"]);
   if (missing.length) return fail(503, `The desk is not switched on yet. Still needed: ${missing.join(", ")}.`);
   if (Number(req.headers.get("content-length") ?? 0) > MAX_FILE_BYTES + 10_000) return fail(413, "The file is larger than 1 MB.");
   try {
@@ -23,6 +24,7 @@ export async function POST(req: Request) {
     if (!(file instanceof File)) return fail(400, "Choose an .xlsx file first.");
     if (file.size > MAX_FILE_BYTES) return fail(413, "The file is larger than 1 MB.");
     const outcome = await handleUpload(deps, new Uint8Array(await file.arrayBuffer()));
+    if (outcome.status === "accepted" && mailProvider() === "resend" && isTestSender(resendConfig().from)) outcome.warnings.push("The desk is using Resend's test sender, which only delivers to the Resend account owner. Other addresses will show as failed until a domain is verified.");
     await startSession();
     // The first invites leave now; the scheduler picks up the rest.
     if (outcome.status !== "over_budget") after(async () => { await runTick(liveDeps()).catch((e) => console.error("tick after upload", e instanceof Error ? e.name : e)); });

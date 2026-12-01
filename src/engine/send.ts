@@ -1,3 +1,4 @@
+import { addMinutes } from "@/domain/clock";
 import { MAX_SEND_ATTEMPTS } from "@/domain/constants";
 import { canSend, type PolicyGuest } from "@/domain/policy";
 import { GUEST_KINDS, type EventRow, type GuestEmailKind, type GuestRow, type MessageRow } from "@/domain/types";
@@ -33,6 +34,12 @@ export async function sendEmail(deps: Deps, m: MessageRow, event: EventRow, gues
     replyTo: guest && isGuestKind(m.kind) ? replyAddress(deps.mailboxUser, guest.token) : undefined,
   });
   return messageId;
+}
+
+/** What has been used of the provider's daily allowance. */
+export async function usedLast24h(deps: Pick<Deps, "store" | "clock" | "receivedCounts">): Promise<number> {
+  const since = addMinutes(deps.clock.now(), -24 * 60);
+  return (await deps.store.sentSince(since)) + (deps.receivedCounts ? await deps.store.receivedSince(since) : 0);
 }
 
 export function policyView(g: GuestRow, event: EventRow, all: readonly GuestRow[], unread: ReadonlySet<string>): PolicyGuest {
@@ -85,6 +92,6 @@ async function handleFailure(deps: Deps, m: MessageRow, guest: GuestRow | null, 
   const final = e instanceof RecipientRefused || e instanceof MailRejected || m.attempts >= MAX_SEND_ATTEMPTS;
   await store.setMessage(m.id, { state: final ? "failed" : "queued", error: why });
   if (e instanceof RecipientRefused) await store.audit({ eventId: m.eventId, guestId: m.guestId, change: `${m.kind} refused`, reason: why, at: clock.now() });
-  if (e instanceof MailRejected && guest) await store.markUnreachable(guest.id, `the mail server refused the address: ${why}`, clock.now());
+  if (e instanceof MailRejected && guest && isGuestKind(m.kind)) await store.markUnreachable(guest.id, `the mail server refused the address: ${why}`, clock.now());
   return "done";
 }

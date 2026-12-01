@@ -5,14 +5,15 @@ import { guestBody, rejectionBody, subjectFor } from "@/domain/emails";
 import { isOwnInbox } from "@/mail/address";
 import { parseRoster, type ParseResult } from "@/roster/parse";
 import type { Deps } from "./deps";
+import { usedLast24h } from "./send";
 import { DuplicateEventError } from "./store";
 
 export type UploadOutcome =
-  | { status: "accepted"; eventId: string; code: string; name: string; guests: number; warnings: string[] }
+  | { status: "accepted"; eventId: string; code: string; name: string; guests: number; capacity: number; gapMinutes: number; windowMinutes: number; hostEmail: string; warnings: string[] }
   | { status: "rejected"; errors: string[]; warnings: string[]; hostEmailed: boolean; hostNote: string }
   | { status: "over_budget"; needed: number; left: number; limit: number; warnings: string[] };
 
-type UploadDeps = Pick<Deps, "store" | "clock" | "mailboxUser" | "dailySendLimit">;
+type UploadDeps = Pick<Deps, "store" | "clock" | "mailboxUser" | "dailySendLimit" | "receivedCounts">;
 
 export async function handleUpload(deps: UploadDeps, file: Uint8Array): Promise<UploadOutcome> {
   const { store, clock } = deps;
@@ -31,17 +32,17 @@ export async function handleUpload(deps: UploadDeps, file: Uint8Array): Promise<
   const live = await store.liveEvents();
   const running = await Promise.all(live.map(async (e) => {
     const gs = await store.guests(e.id);
-    return { guests: gs.length, vips: gs.filter((g) => g.vip).length, alreadySent: await store.sentForEvent(e.id) };
+    return { guests: gs.length, vips: gs.filter((g) => g.vip).length, alreadySent: (await store.sentForEvent(e.id)) + (deps.receivedCounts ? (await store.messages(e.id)).filter((m) => m.direction === "in").length : 0) };
   }));
-  const left = emailsLeft({ limit: deps.dailySendLimit, sentLast24h: await store.sentSince(addMinutes(now, -24 * 60)), running });
-  const needed = worstCaseEmails(guests.length, vips);
+  const left = emailsLeft({ limit: deps.dailySendLimit, usedLast24h: await usedLast24h(deps), receivedCounts: deps.receivedCounts, running });
+  const needed = worstCaseEmails(guests.length, vips, deps.receivedCounts);
   if (needed > left) return { status: "over_budget", needed, left: Math.max(0, left), limit: deps.dailySendLimit, warnings: parsed.warnings };
 
   try {
     const row = await store.createEvent({ ...event, status: "running", fileHash, createdAt: now },
       guests.map((g, position) => ({ ...g, position, token: randomBytes(8).toString("hex") })),
       (ev, gs) => gs.map((g) => ({ eventId: ev.id, guestId: g.id, kind: "invite", recipient: g.email, subject: subjectFor("invite", ev), body: guestBody("invite", ev, g) })));
-    return { status: "accepted", eventId: row.id, code: row.code, name: row.name, guests: guests.length, warnings: parsed.warnings };
+    return { status: "accepted", eventId: row.id, code: row.code, name: row.name, guests: guests.length, capacity: row.capacity, gapMinutes: row.gapMinutes, windowMinutes: row.windowMinutes, hostEmail: row.hostEmail, warnings: parsed.warnings };
   } catch (e) {
     if (!(e instanceof DuplicateEventError)) throw e;
     parsed.errors.push(`Event sheet: event ID "${parsed.eventCode}" was uploaded a moment ago and is already running.`);
