@@ -61,7 +61,7 @@ npm run smoke -- --url https://your-app.vercel.app
 | `npm test` | Every hard rule, validation reason, policy branch and failure mode |
 | `tests/excel-to-email.test.ts` | Real workbooks, uploaded: every reminder and close lands on the minute the file gives |
 | `npm run db:check` | On the live database: of three racing callers, exactly one uploads, sends, closes, ticks |
-| `npm run eval` | Reply reading accuracy on the golden set, against the real model, with every miss listed |
+| `npm run eval` | Reply reading accuracy on the golden set (47 of 48 on Gemini, 1 Dec 2026), against the real model, with every miss listed |
 | `npm run smoke -- --url` | A deployment is healthy and gives the exact expected result |
 | `GET /api/health` | Database, sending, receiving, model key and scheduler, and which one failed |
 

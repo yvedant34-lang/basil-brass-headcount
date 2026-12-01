@@ -11,6 +11,13 @@ const open = () => postgres(url, { max: 4, prepare: false, max_pipeline: 1, ssl:
 const clients = [open(), open(), open()];
 const stores = clients.map((c) => new PgStore(drizzle({ client: c })));
 const now = new Date();
+// Hold the tick lease, so a live desk cannot pick up this test event and try to email it.
+const LEASE = 90_000;
+const held = await stores[0]!.withLease("tick", LEASE, now, async () => { await check(); return true; });
+if (!held) { console.error("The desk is ticking right now. Try again in a minute."); process.exitCode = 1; }
+await Promise.all(clients.map((c) => c.end()));
+
+async function check() {
 const base = { name: "db check", capacity: 5, hostEmail: "host@example.com", gapMinutes: 5, windowMinutes: 10, status: "running" as const, fileHash: "dbcheck", createdAt: now };
 const code = `DBCHECK-${Date.now()}`;
 const ok = (name: string, pass: boolean) => { console.log(`${pass ? "ok  " : "FAIL"} ${name}`); if (!pass) process.exitCode = 1; };
@@ -32,5 +39,5 @@ try {
   ok("the app login cannot change the schema", denied);
 } finally {
   await clients[0]!`delete from basil.events where id = ${event.id}`;
-  await Promise.all(clients.map((c) => c.end()));
+}
 }
