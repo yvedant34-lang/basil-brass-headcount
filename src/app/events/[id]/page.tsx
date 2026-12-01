@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ActionButton, AutoRefresh, Countdown } from "@/components/Live";
 import { Footer, Nav } from "@/components/Nav";
+import { Ribbon, Sticker } from "@/components/Stickers";
 import { isEventId } from "@/server/access";
 import { liveStore } from "@/server/deps";
 import { eventView, type EventView, type GuestView } from "@/server/view";
@@ -19,7 +20,7 @@ export default async function EventPage({ params }: { params: Promise<{ id: stri
   return (
     <><Nav here="/events" />{e.status !== "closed" && <AutoRefresh seconds={10} />}
       <main id="main">
-        <section className="wrap section"><p className="label">{e.code}, {WORDS[e.status]}</p><h1 style={{ margin: "14px 0 36px" }}>{e.name}</h1>
+        <section className="wrap section"><Ribbon name="loop" /><p className="label tagpill">{e.code}, {WORDS[e.status]}</p><h1 style={{ margin: "14px 0 36px" }}>{e.name}</h1>
           <dl className="facts">
             <div><dt className="label">{open ? "Closes in" : "Closed"}</dt><dd>{open ? (e.closeAtIso ? <Countdown to={e.closeAtIso} /> : e.neverStarted ? "Not started" : "Sending") : e.closesAt}</dd></div>
             <div><dt className="label">Seats asked for</dt><dd>{e.requested} of {e.capacity}</dd></div>
@@ -37,11 +38,11 @@ export default async function EventPage({ params }: { params: Promise<{ id: stri
         </section>
         {e.finalBody && <Final e={e} />}
         <Summary e={e} />
-        <section className="wrap section"><h2 style={{ marginBottom: 36 }}>Guests</h2>
+        <section className="wrap section"><div className="headrow" style={{ marginBottom: 36 }}><h2>Guests</h2><Sticker name="chair" /></div><div className="card listcard">
           <div className="ghead label" aria-hidden><span>ID</span><span>Guest</span><span>VIP</span><span>Status</span><span>Party</span><span>Next</span></div>
-          {e.guests.map((g) => <Guest key={g.id} g={g} />)}
+          {e.guests.map((g) => <Guest key={g.id} g={g} />)}</div>
         </section>
-        {(e.status === "closed" || e.neverStarted) && !e.archived && <section className="wrap section split"><h2>Archive</h2><div><p className="lede" style={{ margin: "0 0 20px" }}>Archiving frees the event ID {e.code} so it can be used for a new upload. This page stays.</p><ActionButton eventId={e.id} action="archive" label="Archive this event" confirmText={`Yes, free ${e.code}`} /></div></section>}
+        {(e.status === "closed" || e.neverStarted) && !e.archived && <section className="wrap section split"><div className="headrow"><h2>Archive</h2><Sticker name="ticket" /></div><div><p className="lede" style={{ margin: "0 0 20px" }}>Archiving frees the event ID {e.code} so it can be used for a new upload. This page stays.</p><ActionButton eventId={e.id} action="archive" label="Archive this event" confirmText={`Yes, free ${e.code}`} /></div></section>}
       </main><Footer /></>
   );
 }
@@ -73,7 +74,7 @@ function Alerts({ e }: { e: EventView }) {
 
 function Final({ e }: { e: EventView }) {
   return (
-    <section className="wrap section split"><div><h2>Final headcount</h2>
+    <section className="wrap section split"><div><div className="headrow"><h2>Final headcount</h2><Sticker name="check" /></div>
       <p className="lede">This is the exact email sent to the host. You forward the count to the caterer. The desk never does.</p>
       <ul className="list" style={{ margin: "24px 0" }}>{e.hostMail.map((m) => <li key={m.title}><span>{m.title}</span><span>{m.state} {m.at}</span></li>)}</ul>
       <div className="row noprint"><a className="btn slim" href={`/api/events/${e.id}/csv`}>Headcount CSV</a><a className="btn slim" href={`/api/events/${e.id}/csv?sheet=kitchen`}>Kitchen sheet CSV</a></div>
@@ -86,13 +87,13 @@ function Final({ e }: { e: EventView }) {
 function Summary({ e }: { e: EventView }) {
   const p = e.projection;
   return (
-    <section className="wrap section split"><div><h2>{p.label}</h2>
-      <ul className="list" style={{ marginTop: 28 }}>
+    <section className="wrap section split"><div><div className="headrow"><h2>{p.label}</h2><Sticker name="clock" /></div>
+      <ul className="list card" style={{ marginTop: 28 }}>
         <li><span>Seated</span><span>{p.seated}</span></li><li><span>Parties on the waitlist</span><span>{p.waitlisted}</span></li><li><span>No reply</span><span>{p.noReply}</span></li>
         <li><span>Silent VIPs</span><span>{p.silentVips.join(", ") || "None"}</span></li>
         {p.diet.map(([l, n]) => <li key={l}><span>{l}</span><span>{n}</span></li>)}
       </ul></div>
-      <div>
+      <div className="card lav"><Sticker name="cloche" className="corner" />
         <h3>Allergy watch</h3><p className="small" style={{ margin: "6px 0 14px" }}>Allergies are not in the Final headcount email. Forward the kitchen sheet as well.</p>
         {e.allergyWatch.length === 0 ? <p>No allergies reported.</p> : <ul className="list">{e.allergyWatch.map((a) => <li key={a.code + a.who}><span><b>{a.code}</b> {a.who}{a.words ? <><br /><span className="small">&ldquo;{a.words}&rdquo;</span></> : null}</span><span>{a.allergies.join(", ")}</span></li>)}</ul>}
         <h3 style={{ marginTop: 36, marginBottom: 10 }}>Guests by status</h3><ul className="list">{e.counts.map(([k, n]) => <li key={k}><span>{k}</span><span>{n}</span></li>)}</ul>

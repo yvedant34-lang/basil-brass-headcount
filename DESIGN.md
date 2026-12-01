@@ -1,238 +1,239 @@
-# Amrit Palace — Style Reference
-> spiced parchment gallery — a candlelit beige wall holding sparse saffron punctuation beneath breath-soft serif headlines.
+# Slush — Style Reference
+> inflatable sticker universe on pastel paper
 
 **Theme:** light
 
 Source measurements are normalized; roles and recommendations are interpreted. Font summary lists are independent, not paired by position. HTML examples are reconstructions, not source components.
 
-Amrit Palace treats the screen like a curated dining room: a warm beige parchment canvas (#d8cbb8) carries the entire interface, accented only by a single saffron-orange moment (#d49653) and grounded by deep warm-black type (#2c2c2c). Typography carries the luxury — whisper-weight 300 headlines reaching 115px in a serif display face, paired with confident 500-weight sans-serif for navigation, buttons, and body, set uppercase with tight negative tracking. Geometry is deliberately sharp: zero border-radius on cards, 1px hairline borders dividing sections like editorial column rules, 3px on interactive elements. Full-bleed atmospheric photography with dark overlays bookends the page, while the lower half unfolds as a wide editorial spread on the warm canvas.
+Slush runs on a sticker-book logic: pastel paper canvas, huge inflated 3D ribbons in electric blue, and a full rainbow of vivid sticker accents scattered like confetti. Display type is enormous and crushed (Lateral 800 at 200–640px, line-height 0.75–0.80) so the words become sculptural objects, not sentences. The six saturated brand colors function as a shared sticker palette — every color appears as a filled sticker, a card surface, or a decorative wash, never as a restrained accent. Components are rounded to the point of softness (20–40px on cards, pill-shaped on nav) and outlined in black for a hand-cut feel. The result reads less like a fintech landing page and more like a physical collage pinned to a pale wall.
 
 ## Tokens — Colors
 
 | Name | Value | Token | Role |
 |------|-------|-------|------|
-| Parchment | `#d8cbb8` | `--color-parchment` | Page canvas and primary card surfaces — the warm beige that carries the entire interface |
-| Linen | `#bfb4a3` | `--color-linen` | Secondary surface tone for elevated sections and subtle layering above parchment |
-| Warm Stone | `#b6ab9c` | `--color-warm-stone` | Hairline borders and 1px section dividers throughout the interface |
-| Walnut | `#978e81` | `--color-walnut` | Muted helper text, captions, and de-emphasized metadata |
-| Espresso | `#615b53` | `--color-espresso` | Secondary body text and subhead copy — warm dark gray that softens pure black |
-| Onyx Warm | `#2c2c2c` | `--color-onyx-warm` | Primary text, navigation, headings, and dark surface fills |
-| Midnight Roast | `#292622` | `--color-midnight-roast` | Deepest dark surface for photo overlays and high-contrast hero backgrounds |
-| Saffron Glow | `#d49653` | `--color-saffron-glow` | Sole chromatic accent — featured tags, active states, decorative punctuation; warm spice-orange against the beige canvas creates curated restraint |
+| Carbon | `#000000` | `--color-carbon` | Primary text, card borders, filled CTA background, logo mark — creates the hand-cut sticker outline effect against pastel surfaces |
+| Paper White | `#ffffff` | `--color-paper-white` | Page canvas, card surfaces, outlined button fills, text on dark fills |
+| Sky Wash | `#dceeff` | `--color-sky-wash` | Hero section background, light blue pastel ground |
+| Concrete Gray | `#cccccc` | `--color-concrete-gray` | Secondary section background, neutral interlude surface |
+| Soft Mist | `#e9e9e9` | `--color-soft-mist` | Subtle button and surface tints, disabled states |
+| Electric Blue | `#4da2ff` | `--color-electric-blue` | Dominant brand color — 3D ribbon sculptures, body backgrounds, card washes, the visual signature that anchors every screen |
+| Mint Pop | `#55db9c` | `--color-mint-pop` | Green wash for highlight backgrounds, decorative bands, and soft emphasis behind content |
+| Lavender | `#e9ccff` | `--color-lavender` | Soft accent wash for cards, tags, sticker fills — the gentlest color in the palette |
+| Ember | `#fb4903` | `--color-ember` | Hot accent for sticker icons, badge fills, rocket body — warmest hit in the rainbow |
+| Sunburst | `#ffd731` | `--color-sunburst` | Sticker coin fills, highlight accents, yellow sticker decorations — never used for text backgrounds |
+| Voltage Violet | `#5c4ade` | `--color-voltage-violet` | Deep accent for wallet stickers, QR download cards, secondary CTAs — the anchor purple in the sticker set |
 
 ## Tokens — Typography
 
-### TT Ramillas Variable — All display and section headings — set uppercase at extreme sizes with weight 300; the whisper-weight serif at 115px is the signature anti-convention choice, creating editorial luxury through restraint rather than bold volume · `--font-tt-ramillas-variable`
-- **Substitute:** Cormorant Garamond, Playfair Display, or DM Serif Display
-- **Weights:** 300
-- **Sizes:** 22px, 26px, 50px, 65px, 69px, 115px
-- **Line height:** 0.80, 0.85, 0.90, 1.00, 1.20
-- **Letter spacing:** -0.0400em at display sizes (115px/69px/65px), -0.0300em at 50px, -0.0350em at 22px, -0.0060em at 26px
-- **Role:** All display and section headings — set uppercase at extreme sizes with weight 300; the whisper-weight serif at 115px is the signature anti-convention choice, creating editorial luxury through restraint rather than bold volume
+### Lateral — Display headlines only — the wordmark 'SLUSH' and section banners like 'ALL THINGS SUI' sit at 200–640px with crushed 0.75–0.80 line-height so the letters stack into sculptural blocks. This is anti-convention display: no other site pairs an 800-weight display face with line-height under 0.85, and the effect makes text behave like a physical object that wraps behind 3D ribbons. · `--font-lateral`
+- **Substitute:** Druk, Bowlby One, Antonio
+- **Weights:** 800
+- **Sizes:** 70px, 110px, 160px, 200px, 281px, 640px
+- **Line height:** 0.75–0.80
+- **Letter spacing:** normal
+- **Role:** Display headlines only — the wordmark 'SLUSH' and section banners like 'ALL THINGS SUI' sit at 200–640px with crushed 0.75–0.80 line-height so the letters stack into sculptural blocks. This is anti-convention display: no other site pairs an 800-weight display face with line-height under 0.85, and the effect makes text behave like a physical object that wraps behind 3D ribbons.
 
-### Satoshi — Navigation, buttons, body copy, labels, and the 199px hero wordmark — confident 500-weight geometric sans provides structural counterpoint to the airy serif · `--font-satoshi`
-- **Substitute:** Inter, DM Sans, or Manrope
+### Aeonik Pro — All UI, body, nav, buttons, subheads. Weight 500 for body and metadata (12–16px), weight 700 for subheads and nav labels (24–30px), and a 64px 700-weight step for large supporting headlines. Tight letter-spacing (-0.010em) tightens the 14–16px body; slight opening (0.030–0.032em) on nav/button labels gives pill controls breathing room. · `--font-aeonik-pro`
+- **Substitute:** Inter, Satoshi, General Sans
 - **Weights:** 500, 700
-- **Sizes:** 12px, 13px, 14px, 15px, 42px, 199px
-- **Line height:** 0.80, 1.00, 1.30, 1.40
-- **Letter spacing:** -0.0160em at 199px, -0.0400em at 42px, -0.0100em at 14px/15px, -0.0110em at 13px, -0.0120em at 12px
-- **Role:** Navigation, buttons, body copy, labels, and the 199px hero wordmark — confident 500-weight geometric sans provides structural counterpoint to the airy serif
+- **Sizes:** 12px, 13px, 14px, 15px, 16px, 24px, 30px, 64px
+- **Line height:** 1.00–1.56
+- **Letter spacing:** -0.010em body, 0.030em nav/buttons, 0.032em uppercase labels
+- **OpenType features:** `"ss01" on, "tnum"`
+- **Role:** All UI, body, nav, buttons, subheads. Weight 500 for body and metadata (12–16px), weight 700 for subheads and nav labels (24–30px), and a 64px 700-weight step for large supporting headlines. Tight letter-spacing (-0.010em) tightens the 14–16px body; slight opening (0.030–0.032em) on nav/button labels gives pill controls breathing room.
 
 ### Type Scale
 
 | Role | Family | Weight | Size | Line Height | Letter Spacing | Token |
 |------|--------|--------|------|-------------|----------------|-------|
-| caption | — | — | 13px | 1.3 | -0.143px | `--text-caption` |
-| body | — | — | 15px | 1.4 | -0.15px | `--text-body` |
-| body-lg | — | — | 26px | 1.2 | -0.156px | `--text-body-lg` |
-| subheading | — | — | 42px | 1 | -1.68px | `--text-subheading` |
-| heading-sm | — | — | 50px | 0.9 | -1.5px | `--text-heading-sm` |
-| heading | — | — | 65px | 0.85 | -2.6px | `--text-heading` |
-| heading-lg | — | — | 69px | 0.9 | -2.76px | `--text-heading-lg` |
-| display | — | — | 115px | 0.8 | -4.6px | `--text-display` |
+| caption | — | — | 12px | 1.56 | -0.01px | `--text-caption` |
+| body-lg | — | — | 15px | 1.39 | -0.01px | `--text-body-lg` |
+| subheading | — | — | 24px | 1.2 | -0.01px | `--text-subheading` |
+| heading-sm | — | — | 30px | 1.1 | -0.01px | `--text-heading-sm` |
+| heading | — | — | 64px | 1 | -0.01px | `--text-heading` |
+| display | — | — | 200px | 0.8 | 0px | `--text-display` |
+| display-lg | — | — | 640px | 0.75 | 0px | `--text-display-lg` |
 
 ## Tokens — Spacing & Shapes
 
-**Density:** compact
+**Base unit:** 4px
+
+**Density:** comfortable
 
 ### Spacing Scale
 
 | Name | Value | Token |
 |------|-------|-------|
 | 4 | 4px | `--spacing-4` |
-| 5 | 5px | `--spacing-5` |
-| 6 | 6px | `--spacing-6` |
-| 7 | 7px | `--spacing-7` |
 | 8 | 8px | `--spacing-8` |
-| 10 | 10px | `--spacing-10` |
 | 12 | 12px | `--spacing-12` |
 | 16 | 16px | `--spacing-16` |
-| 17 | 17px | `--spacing-17` |
 | 20 | 20px | `--spacing-20` |
 | 24 | 24px | `--spacing-24` |
 | 28 | 28px | `--spacing-28` |
 | 32 | 32px | `--spacing-32` |
-| 42 | 42px | `--spacing-42` |
-| 92 | 92px | `--spacing-92` |
-| 206 | 206px | `--spacing-206` |
+| 40 | 40px | `--spacing-40` |
+| 44 | 44px | `--spacing-44` |
+| 48 | 48px | `--spacing-48` |
+| 60 | 60px | `--spacing-60` |
+| 80 | 80px | `--spacing-80` |
+| 128 | 128px | `--spacing-128` |
+| 180 | 180px | `--spacing-180` |
+| 224 | 224px | `--spacing-224` |
 
 ### Border Radius
 
 | Element | Value |
 |---------|-------|
-| tags | 3px |
-| cards | 0px |
-| inputs | 3px |
-| buttons | 3px |
+| nav | 1600px |
+| body | 30px |
+| cards | 20px |
+| pills | 1600px |
+| buttons | 1600px |
+| wallet-icon | 16px |
+| cards-elevated | 40px |
 
 ### Layout
 
 - **Page max-width:** 1440px
-- **Section gap:** 120-160px
-- **Card padding:** 28px
-- **Element gap:** 12-16px
+- **Section gap:** 48px
+- **Card padding:** 24px
+- **Element gap:** 4-12px
 
 ## Components
 
-### Ghost Outlined Button
-**Role:** Primary interactive element for navigation and hero CTAs
+### Pill Nav Button
+**Role:** Top navigation links
 
-Transparent background, 1px solid #d8cbb8 border (or #2c2c2c on light sections), text in #d8cbb8 on dark overlays / #2c2c2c on light canvas. Satoshi 500, 14px, uppercase, letter-spacing -0.14px. Padding 20px horizontal, 20px vertical. Border-radius 3px. No shadow.
+1600px border-radius, 1px solid #000000 border, #ffffff fill, Aeonik Pro 700 at 12–14px with 0.032em letter-spacing, 15px vertical padding, 12px horizontal padding. Sits inline in the nav bar with 4px gaps.
 
-### Text Link Button
-**Role:** Inline navigation and tertiary actions
+### Filled CTA Button
+**Role:** Primary action — 'Launch App'
 
-No background or border. Text-only with underline-on-hover. Satoshi 500, 13-15px, uppercase. Color follows context: #d8cbb8 on dark overlays, #2c2c2c on light sections.
+40px border-radius, #000000 background, #ffffff text, Aeonik Pro 700 at 13–14px, 10px vertical and 12px horizontal padding, 1px solid #000000 border (invisible against fill). Used for the single highest-priority action per screen.
 
-### Hero Wordmark Display
-**Role:** Signature typographic statement on hero
+### Outlined Ghost Button
+**Role:** Secondary action — 'Launch Web App', 'Download for Chrome'
 
-Satoshi 500, 199px, line-height 0.8, letter-spacing -0.0160em, uppercase. Color #d8cbb8. Sits over dark photographic overlay as the opening brand moment.
+1600px border-radius, 1px solid #000000 border, #ffffff background, #000000 text, Aeonik Pro 700 at 13–14px with 0.032em letter-spacing, 10px vertical and 12px horizontal padding. Pairs beside or below the filled CTA.
 
-### Editorial Section Heading
-**Role:** Section titles throughout the page
+### Logo Mark
+**Role:** Brand identifier in nav
 
-TT Ramillas Variable 300, 50-115px range depending on section prominence, uppercase, line-height 0.8-0.9, letter-spacing -0.0400em to -0.0300em. Color #d8cbb8 on dark sections, #2c2c2c on light. The whisper-weight serif at extreme size is the signature choice.
+Circular black-outlined 'S' badge, 1600px radius, 1px #000000 border on #ffffff fill. Sits top-left at fixed position across all sections.
 
-### Testimonial Card
-**Role:** Guest review display
+### Plus Menu Button
+**Role:** Overflow/navigation trigger
 
-Background #d8cbb8 (same as canvas, no contrast elevation). Border-radius 0px. Padding 52px top, 28px sides, 32px bottom. No shadow, no border. Content: 5-star rating row in #d49653, review body in Satoshi 500 14px #2c2c2c, source attribution (Yelp/Reddit/Maps) in micro caps top-right, author name in #978e81.
+Circular icon button, 1600px radius, 1px #000000 border, #ffffff fill, contains a + glyph in Aeonik Pro 700.
 
-### Image Overlay Container
-**Role:** Full-bleed atmospheric photography with text
+### QR Download Card
+**Role:** App download prompt
 
-Full-viewport image with dark gradient overlay (linear darkening from transparent to rgba(41,38,34,0.7+)). Text content sits top-left or centered in #d8cbb8. Used for hero and atmospheric transition sections.
+20px border-radius card, #5c4ade background, split into QR code panel (white) and label panel (#5c4ade with white Aeonik Pro 700 'DOWNLOAD' text). Black hairline border on the QR panel.
 
-### Star Rating Display
-**Role:** Google review score and star indicators
+### Sticker Decoration
+**Role:** Playful visual accent floating around display text
 
-5 filled stars in #d49653, 15px size. Numerical score (e.g. 4.7/5) in Satoshi 700 large. Source label 'Excellent' in Satoshi 500 13px. White card background with subtle border, embedded as floating widget.
+Flat illustrated stickers (rocket, coin, wallet, checkmark) with 1px #000000 outline, 16–20px radius, filled with one of the six brand colors. Positioned as overlapping, rotated decorative elements around display type — never grid-aligned.
 
-### Menu Item Card
-**Role:** Individual dish presentation
+### Marquee Banner
+**Role:** Scrolling announcement strip
 
-Transparent background. No border. Image (food photo) + dish name in TT Ramillas Variable 300 or Satoshi 500, description in body-sm. Padding 0px on container, internal spacing 16px between elements.
+Full-bleed horizontal band at page top, #000000 background, #ffffff Aeonik Pro 700 uppercase text at 12–13px with 0.032em letter-spacing, repeating message. Separates from the page edge with no padding.
 
-### Navigation Bar
-**Role:** Top-level site navigation
+### Display Headline Block
+**Role:** Hero/section sculptural text
 
-Transparent background over hero. Left: small logo mark. Center-left: nav links (Home, Catering, Gift Cards, About, Contact) in Satoshi 500 14px uppercase, color #d8cbb8, letter-spacing -0.14px. Right: 'Menu' link, icon button (3px radius square), 'Order Now' with dropdown chevron, gift icon button. No background bar — floats over content.
+Lateral 800 at 200–640px, line-height 0.75–0.80, #000000 fill. Treated as a physical object that the 3D blue ribbon wraps behind. Always paired with a smaller Aeonik Pro tagline below.
 
-### Section Divider Rule
-**Role:** Editorial column-rule separator between sections
+### Tagline Subhead
+**Role:** Supporting line under display text
 
-1px solid #b6ab9c horizontal line. Full-width within max-width container. No vertical padding — acts as typographic element, not structural.
+Aeonik Pro 500 at 24–64px, #000000, sits centered or left-aligned directly below the Lateral display block. The size step (24–64px) keeps it readable without competing with the display.
 
-### Caption Label
-**Role:** Small uppercase section metadata and tags
+### 3D Ribbon Element
+**Role:** Signature visual motif — inflatable curved tube
 
-Satoshi 500, 12px, uppercase, letter-spacing -0.144px. Color #978e81 or #d8cbb8 depending on surface. Examples: 'SERVING CENTRAL FLORIDA', 'ESTABLISHED 1996', source names on testimonial cards.
+Rendered 3D blue (#4da2ff) tubular form with a rough/grainy surface texture, full-bleed, wrapping behind display text. Functions as a brand symbol more than decoration — appears in every section.
 
-### Hero Meta Label
-**Role:** Date stamp or supporting hero information
+### Section Background Panel
+**Role:** Full-bleed section ground
 
-Satoshi 500, 12-14px, uppercase, letter-spacing -0.14px. Flanks the main hero heading as flanking metadata ('SERVING CENTRAL FLORIDA' left, 'ESTABLISHED 1996' right).
+Alternates between #dceeff (light blue), #ffffff (white), and #cccccc (gray) across scroll. No border or shadow — sections are defined purely by color bands.
 
 ## Do's and Don'ts
 
 ### Do
-- Set all section headings in TT Ramillas Variable at weight 300 — never bold the serif display face; the whisper weight IS the luxury
-- Use uppercase + tight letter-spacing (-0.0400em to -0.0300em) on every heading 50px and above
-- Reserve #d49653 saffron exclusively for star ratings, active states, and single decorative punctuation moments — it should appear on screen no more than 2-3 times per fold
-- Apply 0px border-radius to all cards, sections, and image containers; reserve 3px only for buttons, tags, and interactive controls
-- Use 1px solid #b6ab9c hairlines as section dividers — they function as editorial column rules, not decorative borders
-- Lead with dark photographic full-bleed sections (hero + atmospheric transitions), then transition to the #d8cbb8 parchment canvas for content-heavy lower sections
-- Set body text at 14px Satoshi 500 with -0.0100em tracking; never drop below 13px for readable content
-- Use the marquee animation sparingly for signature dish scrolling — it is the only motion personality in the system
+- Use Lateral 800 at 200–640px with line-height 0.75–0.80 for any display headline; the crushed leading is non-negotiable for the sculptural text effect.
+- Apply the six-color sticker palette (Electric Blue, Mint Pop, Lavender, Ember, Sunburst, Voltage Violet) as a shared set — use multiple colors per screen, never pick one as 'the' accent.
+- Set all interactive elements (nav, buttons, cards) to 1px solid #000000 borders; the hand-cut outline is part of the visual language, not a fallback.
+- Round nav, buttons, and tags to 1600px (pill shape) and cards to 20–40px; softness is the system default.
+- Pair every display headline with a 3D blue ribbon or sticker cluster — display type never appears alone on a flat background.
+- Use Aeonik Pro 700 with 0.030–0.032em letter-spacing for all nav, button, and uppercase label text to give pill controls breathing room.
+- Alternate section backgrounds across #dceeff, #ffffff, and #cccccc to create visible scroll rhythm without dividers or shadows.
 
 ### Don't
-- Do not round card corners — sharp geometry is signature; 0px radius everywhere except buttons
-- Do not add box-shadows or elevation to cards — the system relies on flatness and hairline borders, never depth
-- Do not introduce a second chromatic accent — the saffron orange stands alone against the warm neutrals
-- Do not set body text above 16px or below 13px — the 14px Satoshi 500 baseline is deliberate
-- Do not center-align body paragraphs — left-align for editorial column flow
-- Do not use filled solid-color buttons with chromatic backgrounds — all interactive elements are ghost/outlined or text-only
-- Do not use pure black (#000000) for text — always #2c2c2c to maintain the warm temperature
-- Do not add gradients — the palette is flat; atmosphere comes from photography, not CSS effects
-- Do not bold the TT Ramillas serif headings — weight 300 is non-negotiable; use Satoshi 700 for emphasis instead
-- Do not introduce additional serif or display faces — TT Ramillas and Satoshi are the complete type system
+- Do not use any border-radius under 16px for cards or under 1600px for buttons/tags; sharp corners break the soft sticker-book feel.
+- Do not set line-height above 0.85 on Lateral display text — the crushed leading is what makes the type sculptural rather than typographic.
+- Do not use blue (#4da2ff) as a CTA fill or link color; it is a decorative/brand surface color, not an action color. CTAs are black-fill or outlined-black only.
+- Do not add box-shadows to cards, buttons, or surfaces; elevation is communicated through color bands and black outlines, never shadows.
+- Do not use green (#55db9c) as a success state color — it is a sticker accent, not a semantic state. Reserve it for decorative/checkmark stickers.
+- Do not constrain the page to a max-width under 1280px; the inflated display type and 3D ribbons need horizontal room to breathe.
+- Do not use gradients anywhere; the 3D ribbons carry all dimensional weight, and flat color fills preserve the sticker/paper aesthetic.
 
 ## Surfaces
 
 | Level | Name | Value | Purpose |
 |-------|------|-------|---------|
-| 0 | Parchment Canvas | `#d8cbb8` | Base page background and dominant card fill |
-| 1 | Linen | `#bfb4a3` | Section tone shift and subtle elevation |
-| 2 | Midnight Roast | `#292622` | Dark overlay behind hero and atmospheric photography |
-| 3 | Onyx Warm | `#2c2c2c` | Navigation and highest-contrast surface |
-
-## Elevation
-
-The system intentionally avoids shadows and elevation. Depth is communicated through tonal shifts in the warm neutral palette (parchment #d8cbb8 → linen #bfb4a3 → walnut #978e81) and through 1px hairline borders, never through box-shadows. Components feel printed onto the surface rather than floating above it — an editorial flatness that signals fine-dining sophistication over app-like depth.
+| 1 | Sky Wash | `#dceeff` | Hero and primary section background — pale blue pastel |
+| 2 | Paper White | `#ffffff` | Card surfaces, nav, outlined button fills |
+| 3 | Concrete Gray | `#cccccc` | Secondary section interlude, neutral breathing band |
+| 4 | Sticker Surfaces | `#e9ccff` | Accent card fills — lavender pastel |
 
 ## Imagery
 
-Full-bleed atmospheric photography dominates the upper half of the page: dark, moody restaurant interiors shot at table-height showing place settings, candles, and food in sharp focus with shallow depth of field. Tonal treatment is warm and dim — amber candlelight, rich wood, copper accents. The lower half transitions to food photography presented as editorial still-lives on the parchment canvas, with dishes styled on dark surfaces. No lifestyle imagery, no people shots, no abstract graphics. Icons are minimal — only a small ornamental logo mark and a few functional icons (gift, menu, chevrons) rendered in thin 1px strokes. The marquee element scrolls signature dish names horizontally as the sole kinetic element.
+The visual language is dominated by 3D-rendered blue ribbons — a single signature motif that appears as a grainy, inflatable tubular form in Electric Blue (#4da2ff), wrapping around or behind display text in every section. Decorative 2D stickers (rocket, gold coin, green checkmark, purple wallet) float around headlines like physical cut-outs pinned to a board, each with a 1px black outline. No photography appears anywhere. No traditional illustration grids — everything is collage-like and asymmetrically placed. The 3D ribbons do the heavy atmospheric lifting; stickers add playfulness; the rest is type and color.
 
 ## Layout
 
-Full-bleed sections with no centered max-width container — content extends edge-to-edge. Hero and atmospheric sections use dark photographic backgrounds with text overlaid top-left or centered. Content sections after the hero unfold on the parchment canvas with generous breathing room (120-160px section gaps). Headings and body text align left, creating an editorial column rhythm rather than centered marketing stacks. Navigation is a floating transparent bar over the hero with no visible background. The testimonials section uses a horizontal card row with sharp-cornered cards on the same-color canvas. No sidebar, no grid columns — the layout reads as a vertical scroll of editorial spreads.
+Full-bleed scroll-based layout with no sidebar or persistent container. The marquee banner and a minimal top nav (logo left, pill nav center, filled CTA right) persist at the top. Each section is a full-viewport color band (#dceeff → #ffffff → #cccccc) with oversized Lateral display text centered or left-aligned, wrapped by 3D blue ribbons. Content arrangement is deliberately loose and collage-like rather than grid-locked: stickers overlap display type, ribbons cross behind text, and the QR card sits off-center in the secondary section. Vertical rhythm is generous (48px section gaps) but horizontal composition is intentionally asymmetric. The page reads top-to-bottom as three large color bands, each a self-contained poster.
 
 ## Agent Prompt Guide
 
 Quick Color Reference:
-• Canvas: #d8cbb8 (warm parchment beige)
-• Dark surface: #2c2c2c / #292622 (warm onyx)
-• Primary text: #2c2c2c
-• Muted text: #978e81 / #615b53
-• Border: #b6ab9c (1px hairline)
-• Accent: #d49653 (saffron — stars, active states only)
-• primary action: no distinct CTA color
+- text: #000000
+- background: #ffffff / #dceeff / #cccccc (section-dependent)
+- border: #000000 (1px outlines everywhere)
+- accent: #4da2ff (3D ribbon blue — decorative only)
+- sticker palette: #55db9c, #e9ccff, #fb4903, #ffd731, #5c4ade
+- primary action: #ffffff (filled action)
 
-3 Example Component Prompts:
+Example Component Prompts:
+1. Create a Primary Action Button: #ffffff background, #000000 text, 9999px radius, compact pill padding. Use this filled treatment for the main CTA.
 
-1. Build a section heading: TT Ramillas Variable weight 300, 69px, uppercase, line-height 0.9, letter-spacing -2.76px, color #2c2c2c on #d8cbb8 canvas. No border, no background.
+2. Build a hero section: #dceeff full-bleed background. Centered Lateral 800 200px #000000 display headline with line-height 0.80. A 3D Electric Blue (#4da2ff) grainy tubular ribbon wrapping behind the text. Tagline below: Aeonik Pro 500 24px #000000, letter-spacing -0.01em. Two ghost buttons beneath: 'Launch Web App' and 'Download for Chrome' — both 1600px radius, 1px #000000 border, #ffffff fill, Aeonik Pro 700 13px 0.032em #000000 text, 10px/12px padding. Decorative stickers (rocket in Ember #fb4903, coin in Sunburst #ffd731, wallet in Voltage Violet #5c4ade) floating around the headline with 1px #000000 outlines, 20px radius, slight rotation.
 
-2. Build a ghost outlined button: transparent background, 1px solid #2c2c2c border, text 'Reserve a Table' in Satoshi 500, 14px, uppercase, letter-spacing -0.14px, color #2c2c2c. Padding 20px vertical, 28px horizontal. Border-radius 3px. No shadow.
+3. Build a QR download card: 20px radius, #5c4ade background, 1px #000000 border. Split layout — left half is a #ffffff QR code square with 8px internal padding; right half shows 'DOWNLOAD' in Aeonik Pro 700 14px 0.032em #ffffff text centered vertically.
 
-3. Build a testimonial card: background #d8cbb8 (same as canvas), border-radius 0px, padding 52px top / 28px sides / 32px bottom. Five #d49653 stars at top, review body in Satoshi 500 14px #2c2c2c, author name in #978e81 Satoshi 500 12px at bottom. No border, no shadow.
+4. Build a marquee strip: #000000 full-bleed background, 1px top and bottom #000000 border. Scrolling Aeonik Pro 700 12px 0.032em #ffffff uppercase text repeating a promotional message. No padding inside — text sits flush to the band edges.
 
-## Editorial Type Philosophy
+5. Build a secondary section: #cccccc full-bleed background. Asymmetric placement: Lateral 800 281px #000000 display text at 0.76 line-height on the left, with a 3D #4da2ff ribbon arcing across the top. A green checkmark sticker (#55db9c fill, 1px #000000 border, 20px radius) on the far left, and a purple wallet sticker (#5c4ade fill, 1px #000000 border, 16px radius) on the far right, both overlapping the display type.
 
-The type system performs a deliberate duet: TT Ramillas Variable at weight 300 sings the editorial aria at extreme sizes (50-115px), while Satoshi at weight 500 provides the structural recitative at 12-15px. The serif never appears below 22px — it is a display voice only. The sans never appears above 42px except the singular 199px hero wordmark. All headings are uppercase. Letter-spacing tightens aggressively with size: -0.0060em at 26px, -0.0300em at 50px, -0.0400em at 65px and above. Line-heights compress to 0.8-0.9 at display sizes, letting oversized lettersets stack into dense typographic blocks reminiscent of vintage restaurant menus and fashion magazine covers.
+## Gradient System
 
-## Motion Philosophy
+No gradients. The 3D ribbon elements carry all dimensional weight, and all flat surfaces (backgrounds, cards, buttons, stickers) use solid fills. This is a hard rule — gradients would undermine the sticker-on-paper aesthetic.
 
-Motion is minimal and deliberate. Primary duration is 0.4s with ease easing for hover states and reveals. The marquee animation is the only extended motion (27s linear) and is reserved for signature dish name scrolling. All interactive transitions use the cubic-bezier(0.25, 0.46, 0.45, 0.94) curve for organic deceleration. No parallax, no scroll-triggered animations, no loading sequences — the page should feel like turning pages of a printed menu, not navigating a web app.
+## Animation Philosophy
+
+The marquee strip scrolls horizontally on a continuous loop. The 3D ribbons are static 3D renders, not animated. Sticker decorations are static. The site reads as a printed collage, not a kinetic experience — motion is restricted to the marquee and minimal hover transitions on buttons.
 
 ## Similar Brands
 
-- **SAGA** — Same editorial restaurant aesthetic with oversized serif headings and dark atmospheric photography over full-bleed sections
-- **Lilia (Missy Robbins)** — Similar whisper-weight serif at extreme sizes paired with minimal sharp-geometry UI and warm earthy palette
-- **Le Bernardin** — Fine-dining restraint with monochrome warm canvas, single accent color, and editorial type hierarchy
-- **Atomix** — Korean fine-dining site using similar parchment-toned canvas, sharp 0px-radius cards, and large uppercase display serif
-- **Sqirl (LA)** — Warm beige dominant palette with dark photographic hero sections and minimal sharp-cornered component geometry
+- **Rainbow.me** — Same sticker-on-pastel approach with a multi-color accent palette and rounded pill buttons, though Rainbow leans darker
+- **Phantom Wallet** — Similar pastel hero with oversized display type and decorative 3D elements wrapping behind text
+- **Backpack Wallet** — Shared vivid multi-color sticker palette, rounded card surfaces, and playful 3D decorative elements on a light canvas
+- **Magic Eden** — Same bold display typography with tight leading and full-bleed colored section bands, though Magic Eden uses more photography
 
 ## Quick Start
 
@@ -241,88 +242,98 @@ Motion is minimal and deliberate. Primary duration is 0.4s with ease easing for 
 ```css
 :root {
   /* Colors */
-  --color-parchment: #d8cbb8;
-  --color-linen: #bfb4a3;
-  --color-warm-stone: #b6ab9c;
-  --color-walnut: #978e81;
-  --color-espresso: #615b53;
-  --color-onyx-warm: #2c2c2c;
-  --color-midnight-roast: #292622;
-  --color-saffron-glow: #d49653;
+  --color-carbon: #000000;
+  --color-paper-white: #ffffff;
+  --color-sky-wash: #dceeff;
+  --color-concrete-gray: #cccccc;
+  --color-soft-mist: #e9e9e9;
+  --color-electric-blue: #4da2ff;
+  --color-mint-pop: #55db9c;
+  --color-lavender: #e9ccff;
+  --color-ember: #fb4903;
+  --color-sunburst: #ffd731;
+  --color-voltage-violet: #5c4ade;
 
   /* Typography — Font Families */
-  --font-tt-ramillas-variable: 'TT Ramillas Variable', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  --font-satoshi: 'Satoshi', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-lateral: 'Lateral', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-aeonik-pro: 'Aeonik Pro', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 
   /* Typography — Scale */
-  --text-caption: 13px;
-  --leading-caption: 1.3;
-  --tracking-caption: -0.143px;
-  --text-body: 15px;
-  --leading-body: 1.4;
-  --tracking-body: -0.15px;
-  --text-body-lg: 26px;
-  --leading-body-lg: 1.2;
-  --tracking-body-lg: -0.156px;
-  --text-subheading: 42px;
-  --leading-subheading: 1;
-  --tracking-subheading: -1.68px;
-  --text-heading-sm: 50px;
-  --leading-heading-sm: 0.9;
-  --tracking-heading-sm: -1.5px;
-  --text-heading: 65px;
-  --leading-heading: 0.85;
-  --tracking-heading: -2.6px;
-  --text-heading-lg: 69px;
-  --leading-heading-lg: 0.9;
-  --tracking-heading-lg: -2.76px;
-  --text-display: 115px;
+  --text-caption: 12px;
+  --leading-caption: 1.56;
+  --tracking-caption: -0.01px;
+  --text-body-lg: 15px;
+  --leading-body-lg: 1.39;
+  --tracking-body-lg: -0.01px;
+  --text-subheading: 24px;
+  --leading-subheading: 1.2;
+  --tracking-subheading: -0.01px;
+  --text-heading-sm: 30px;
+  --leading-heading-sm: 1.1;
+  --tracking-heading-sm: -0.01px;
+  --text-heading: 64px;
+  --leading-heading: 1;
+  --tracking-heading: -0.01px;
+  --text-display: 200px;
   --leading-display: 0.8;
-  --tracking-display: -4.6px;
+  --tracking-display: 0px;
+  --text-display-lg: 640px;
+  --leading-display-lg: 0.75;
+  --tracking-display-lg: 0px;
 
   /* Typography — Weights */
-  --font-weight-light: 300;
   --font-weight-medium: 500;
   --font-weight-bold: 700;
+  --font-weight-extrabold: 800;
 
   /* Spacing */
+  --spacing-unit: 4px;
   --spacing-4: 4px;
-  --spacing-5: 5px;
-  --spacing-6: 6px;
-  --spacing-7: 7px;
   --spacing-8: 8px;
-  --spacing-10: 10px;
   --spacing-12: 12px;
   --spacing-16: 16px;
-  --spacing-17: 17px;
   --spacing-20: 20px;
   --spacing-24: 24px;
   --spacing-28: 28px;
   --spacing-32: 32px;
-  --spacing-42: 42px;
-  --spacing-92: 92px;
-  --spacing-206: 206px;
+  --spacing-40: 40px;
+  --spacing-44: 44px;
+  --spacing-48: 48px;
+  --spacing-60: 60px;
+  --spacing-80: 80px;
+  --spacing-128: 128px;
+  --spacing-180: 180px;
+  --spacing-224: 224px;
 
   /* Layout */
   --page-max-width: 1440px;
-  --section-gap: 120-160px;
-  --card-padding: 28px;
-  --element-gap: 12-16px;
+  --section-gap: 48px;
+  --card-padding: 24px;
+  --element-gap: 4-12px;
 
   /* Border Radius */
-  --radius-sm: 3px;
+  --radius-2xl: 16px;
+  --radius-2xl-2: 20px;
+  --radius-3xl: 30px;
+  --radius-3xl-2: 40px;
+  --radius-full: 1440px;
+  --radius-full-2: 1500px;
+  --radius-full-3: 1600px;
 
   /* Named Radii */
-  --radius-tags: 3px;
-  --radius-cards: 0px;
-  --radius-inputs: 3px;
-  --radius-buttons: 3px;
+  --radius-nav: 1600px;
+  --radius-body: 30px;
+  --radius-cards: 20px;
+  --radius-pills: 1600px;
+  --radius-buttons: 1600px;
+  --radius-wallet-icon: 16px;
+  --radius-cards-elevated: 40px;
 
   /* Surfaces */
-  --surface-parchment-canvas: #d8cbb8;
-  --surface-linen: #bfb4a3;
-  --surface-midnight-roast: #292622;
-  --surface-onyx-warm: #2c2c2c;
+  --surface-sky-wash: #dceeff;
+  --surface-paper-white: #ffffff;
+  --surface-concrete-gray: #cccccc;
+  --surface-sticker-surfaces: #e9ccff;
 }
 ```
 
@@ -331,64 +342,70 @@ Motion is minimal and deliberate. Primary duration is 0.4s with ease easing for 
 ```css
 @theme {
   /* Colors */
-  --color-parchment: #d8cbb8;
-  --color-linen: #bfb4a3;
-  --color-warm-stone: #b6ab9c;
-  --color-walnut: #978e81;
-  --color-espresso: #615b53;
-  --color-onyx-warm: #2c2c2c;
-  --color-midnight-roast: #292622;
-  --color-saffron-glow: #d49653;
+  --color-carbon: #000000;
+  --color-paper-white: #ffffff;
+  --color-sky-wash: #dceeff;
+  --color-concrete-gray: #cccccc;
+  --color-soft-mist: #e9e9e9;
+  --color-electric-blue: #4da2ff;
+  --color-mint-pop: #55db9c;
+  --color-lavender: #e9ccff;
+  --color-ember: #fb4903;
+  --color-sunburst: #ffd731;
+  --color-voltage-violet: #5c4ade;
 
   /* Typography */
-  --font-tt-ramillas-variable: 'TT Ramillas Variable', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  --font-satoshi: 'Satoshi', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-lateral: 'Lateral', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-aeonik-pro: 'Aeonik Pro', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 
   /* Typography — Scale */
-  --text-caption: 13px;
-  --leading-caption: 1.3;
-  --tracking-caption: -0.143px;
-  --text-body: 15px;
-  --leading-body: 1.4;
-  --tracking-body: -0.15px;
-  --text-body-lg: 26px;
-  --leading-body-lg: 1.2;
-  --tracking-body-lg: -0.156px;
-  --text-subheading: 42px;
-  --leading-subheading: 1;
-  --tracking-subheading: -1.68px;
-  --text-heading-sm: 50px;
-  --leading-heading-sm: 0.9;
-  --tracking-heading-sm: -1.5px;
-  --text-heading: 65px;
-  --leading-heading: 0.85;
-  --tracking-heading: -2.6px;
-  --text-heading-lg: 69px;
-  --leading-heading-lg: 0.9;
-  --tracking-heading-lg: -2.76px;
-  --text-display: 115px;
+  --text-caption: 12px;
+  --leading-caption: 1.56;
+  --tracking-caption: -0.01px;
+  --text-body-lg: 15px;
+  --leading-body-lg: 1.39;
+  --tracking-body-lg: -0.01px;
+  --text-subheading: 24px;
+  --leading-subheading: 1.2;
+  --tracking-subheading: -0.01px;
+  --text-heading-sm: 30px;
+  --leading-heading-sm: 1.1;
+  --tracking-heading-sm: -0.01px;
+  --text-heading: 64px;
+  --leading-heading: 1;
+  --tracking-heading: -0.01px;
+  --text-display: 200px;
   --leading-display: 0.8;
-  --tracking-display: -4.6px;
+  --tracking-display: 0px;
+  --text-display-lg: 640px;
+  --leading-display-lg: 0.75;
+  --tracking-display-lg: 0px;
 
   /* Spacing */
   --spacing-4: 4px;
-  --spacing-5: 5px;
-  --spacing-6: 6px;
-  --spacing-7: 7px;
   --spacing-8: 8px;
-  --spacing-10: 10px;
   --spacing-12: 12px;
   --spacing-16: 16px;
-  --spacing-17: 17px;
   --spacing-20: 20px;
   --spacing-24: 24px;
   --spacing-28: 28px;
   --spacing-32: 32px;
-  --spacing-42: 42px;
-  --spacing-92: 92px;
-  --spacing-206: 206px;
+  --spacing-40: 40px;
+  --spacing-44: 44px;
+  --spacing-48: 48px;
+  --spacing-60: 60px;
+  --spacing-80: 80px;
+  --spacing-128: 128px;
+  --spacing-180: 180px;
+  --spacing-224: 224px;
 
   /* Border Radius */
-  --radius-sm: 3px;
+  --radius-2xl: 16px;
+  --radius-2xl-2: 20px;
+  --radius-3xl: 30px;
+  --radius-3xl-2: 40px;
+  --radius-full: 1440px;
+  --radius-full-2: 1500px;
+  --radius-full-3: 1600px;
 }
 ```

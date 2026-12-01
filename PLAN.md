@@ -93,7 +93,7 @@ To the host: rejection, escalation (one per silent VIP), Final headcount (exactl
 5. **A follow-up like "also, I'm allergic to peanuts"** adds to the yes rather than counting as unclear.
 6. **Shared address:** if one person at an address opts out, that address is not emailed again in that event.
 7. **Replies that arrived before the close but could not be read yet** (LLM or inbox down) hold the close for up to 15 minutes, so an outage does not turn a yes into a NO_REPLY.
-8. **Fonts:** TT Ramillas is commercial, so headings use Cormorant Garamond 300 and body uses Manrope 500, both named as substitutes in DESIGN.md. Walnut `#978e81` fails contrast on parchment, so anything you must read uses Espresso or Onyx.
+8. **Design:** restyled on 1 Dec 2026 to the new DESIGN.md (sticker palette, ribbons, black outlines). Lateral and Aeonik Pro are commercial, so Bowlby One and Inter stand in. No photography.
 9. **Gmail and Gemini keys:** I never type them. `npm run setup` prompts you with hidden input and writes to `.env.local` and Vercel.
 
 ## 8. Features I will build beyond the brief (all host-side of The Cut)

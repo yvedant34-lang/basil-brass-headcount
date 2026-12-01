@@ -83,4 +83,4 @@ There is no passcode, by the owner's decision.
 - **Gemini's free tier may use submitted text to improve Google's products.** Replies can mention health (allergies). Use a paid key for real guests.
 - **Vercel Hobby is for non commercial use.** Move to Pro before the agency runs it for clients.
 
-Photo: [M F on Unsplash](https://unsplash.com/photos/long-dining-table-with-festive-flowers-fb0_wj2MZk4), Unsplash License.
+The ribbon renders and stickers were made for this project. Fonts: Bowlby One and Inter, the free stand-ins for Lateral and Aeonik Pro.

@@ -28,7 +28,7 @@ function Run({ r }: { r: SimResult }) {
       <div><p style={{ marginBottom: 10 }}>{r.finalSubject}</p><pre className="mail" tabIndex={0}>{r.finalBody}</pre>
         <ul className="list" style={{ marginTop: 24 }}><li><span>Seats used</span><span>{r.seatsUsed} of {r.capacity}</span></li><li><span>Emails sent</span><span>{r.emailsSent}</span></li>
           <li><span>Allergies, dashboard only</span><span>{r.allergies.map(([a, n]) => `${a} x${n}`).join(", ") || "None"}</span></li></ul></div>
-      <div><h3 style={{ marginBottom: 12 }}>Every email, in order</h3>
+      <div className="card"><h3 style={{ marginBottom: 12 }}>Every email, in order</h3>
         {r.entries.map((e, i) => <details className="simrow" key={i}><summary><span>{e.minute} min</span><span className="label">{e.direction === "out" ? "Sent" : e.direction === "in" ? "Received" : "Decision"}</span><span>{e.title}</span></summary>
           <p className="small">{e.direction === "out" ? `To ${e.to}` : ""}</p><pre className="mail wrapText" style={{ marginBottom: 16 }}>{e.body}</pre></details>)}
       </div>
