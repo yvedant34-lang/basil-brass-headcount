@@ -10,7 +10,9 @@ const health = (await (await get("/api/health")).json()) as { ok: boolean; faili
 if (simulatorOnly && !health.ok) console.log(`skip health: not switched on yet (${health.failing.join(", ")})`);
 else check("health", health.ok, health.failing.length ? `failing: ${health.failing.join(", ")}` : "all checks pass");
 const home = await get("/");
-check("upload page loads", home.status === 200 && (await home.text()).includes("Upload the guest list"));
+const page = await home.text();
+check("upload page loads, with the form and the system operational", home.status === 200 && page.includes("Drop the guest list here") && (simulatorOnly || page.includes("Operational")));
+check("no page asks for a passcode", !/passcode/i.test(page));
 check("template downloads", (await get("/BasilBrass_Input_Template.xlsx")).status === 200);
 check("events page loads", (await get("/events")).status === 200);
 check("an unknown event is not found", (await get("/events/00000000-0000-4000-8000-000000000000")).status === 404);
